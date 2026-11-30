@@ -1,0 +1,17 @@
+[project]
+name = "dpp"
+version = "0.1.0"
+description = "StackFuel Portfolio Projekt"
+readme = "README.md"
+authors = [
+    { name = "QuantumChemist", email = "christina.ertural@quantumchemist.de" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+dpp = "dpp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
