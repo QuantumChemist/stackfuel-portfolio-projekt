@@ -9,6 +9,11 @@ from keras.layers import LSTM, Dense
 from keras.models import Sequential
 from numpy import hstack
 
+# Schema:
+# 1. load_data
+# 2. train_val_test_split
+# 3. scale_data
+# 4. split_sequence
 
 @dataclass
 class UnivariantLstmForecastingWorkflow:
