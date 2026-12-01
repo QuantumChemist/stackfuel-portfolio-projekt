@@ -64,3 +64,29 @@ def load_data(file_path: Path | str,
 		
 	return df[ordered_cols].sort_index().dropna() 
 
+
+def train_val_test_split(df: pd.DataFrame, 
+                         train_size: float = 0.7, # 70/15/15 spplit für saisonale Daten dann 3,5 Jahre/9 Monate/9Monate
+                         val_size: float = 0.15,
+                         test_size: float = 0.15) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+	"""Split a DataFrame into train, validation, and test sets chronologically.
+
+	Args:
+		df (pd.DataFrame): Input DataFrame.
+		train_size (float, optional): Proportion of data for the training set. Defaults to 0.7.
+		val_size (float, optional): Proportion of data for the validation set. Defaults to 0.15.
+		test_size (float, optional): Proportion of data for the test set. Defaults to 0.15.
+
+	Returns:
+		tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: Train, validation, and test DataFrames.
+	"""
+	if not np.isclose(train_size + val_size + test_size, 1.0):
+		raise ValueError("train_size, val_size, and test_size must sum to 1.")
+	n = len(df)
+	train_end = int(n * train_size)
+	val_end = train_end + int(n * val_size)
+	train_df = df.iloc[:train_end]
+	val_df = df.iloc[train_end:val_end]
+	test_df = df.iloc[val_end:]
+	return train_df, val_df, test_df
+
