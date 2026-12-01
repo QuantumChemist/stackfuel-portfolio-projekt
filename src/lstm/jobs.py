@@ -35,5 +35,5 @@ def split_sequence(sequence: np.ndarray,
 		seq_x, seq_y = sequence[i:end_ix, :], sequence[end_ix:out_end_ix, target_col_idx]
 		X.append(seq_x)
 		y.append(seq_y)
-	return np.array(X), np.array(y)
+	return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
