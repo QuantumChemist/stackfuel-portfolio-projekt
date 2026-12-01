@@ -40,14 +40,27 @@ def split_sequence(sequence: np.ndarray,
 		y.append(seq_y)
 	return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
-def load_data(file_path: str) -> np.ndarray:
+def load_data(file_path: Path | str,
+              feature_cols: list[int] | None = None,
+			  target_col: str = "load_mwh") -> pd.DataFrame:
 	"""Load time series data from a CSV file.
 
 	Args:
-		file_path (str): Path to the CSV file.
+		file_path (Path | str): Path to the feature CSV file.
+		feature_cols (list[int] | None, optional): List of column indices to load. Defaults to None.
+		target_col (str, optional): Name of the target column. Defaults to "load_mwh".
 
 	Returns:
-		np.ndarray: Loaded data as a NumPy array.
+		Chronologically sorted pd.DataFrame with target_col at index 0.
 	"""
-	return np.loadtxt(file_path, delimiter=',', skiprows=1)
+	df = pd.read_csv(file_path, index_col="timestamp", parse_dates=True)
+	if target_col not in df.columns:
+		raise ValueError(f"Target column '{target_col}' not found in dataset.")
+	
+	if feature_cols is None:
+		ordered_cols = [target_col] + [c for c in df.columns if c != target_col]
+	else:
+		ordered_cols = [target_col] + [c for c in feature_cols if c != target_col]
+		
+	return df[ordered_cols].sort_index().dropna() 
 
