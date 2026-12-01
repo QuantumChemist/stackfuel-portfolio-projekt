@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
@@ -110,3 +111,75 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 
 
 	return train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler
+
+def evaluate_prediction(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler) -> float:
+	"""Evaluate prediction using RMSE after inverse transforming the scaled values.
+
+	Args:
+		y_true_scaled (np.ndarray): Scaled true values.
+		y_pred_scaled (np.ndarray): Scaled predicted values.
+		target_scaler (StandardScaler): Fitted scaler for the target column.
+
+	Returns:
+		float: RMSE of the predictions.
+	"""
+	y_true = target_scaler.inverse_transform(y_true_scaled.reshape(-1, 1))
+	y_pred = target_scaler.inverse_transform(y_pred_scaled.reshape(-1, 1))
+	return np.sqrt(np.mean((y_true - y_pred) ** 2))
+
+def evaluate_naive_baseline(x_test, y_test, target_scaler: StandardScaler) -> float:
+	"""Evaluate a naive baseline prediction using RMSE.
+
+	Args:
+		x_test (np.ndarray): Test input data.
+		y_test (np.ndarray): True test target values.
+		target_scaler (StandardScaler): Fitted scaler for the target column.
+
+	Returns:
+		float: RMSE of the naive baseline predictions.
+	"""
+	# Naive prediction: use the last value of the input sequence as the prediction
+	y_pred_scaled = x_test[:, -1, 0]
+	return evaluate_prediction(y_test, y_pred_scaled, target_scaler)
+
+def plot_parity_plot(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler) -> None:
+	"""Plot a parity plot of true vs predicted values after inverse transforming the scaled values.
+
+	Args:
+		y_true_scaled (np.ndarray): Scaled true values.
+		y_pred_scaled (np.ndarray): Scaled predicted values.
+		target_scaler (StandardScaler): Fitted scaler for the target column.
+
+	Returns:
+		None
+	"""
+	y_true = target_scaler.inverse_transform(y_true_scaled.reshape(-1, 1))
+	y_pred = target_scaler.inverse_transform(y_pred_scaled.reshape(-1, 1))
+	plt.scatter(y_true, y_pred, alpha=0.5)
+	plt.plot([y_true.min(), y_true.max()], [y_true.min(), y_true.max()], 'r--')
+	plt.xlabel("True Values")
+	plt.ylabel("Predicted Values")
+	plt.title("Parity Plot")
+	plt.show()
+
+def plot_predicted_vs_expected(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler) -> None:
+	"""Plot predicted vs expected values after inverse transforming the scaled values.
+
+	Args:
+		y_true_scaled (np.ndarray): Scaled true values.
+		y_pred_scaled (np.ndarray): Scaled predicted values.
+		target_scaler (StandardScaler): Fitted scaler for the target column.
+
+	Returns:
+		None
+	"""
+	y_true = target_scaler.inverse_transform(y_true_scaled.reshape(-1, 1))
+	y_pred = target_scaler.inverse_transform(y_pred_scaled.reshape(-1, 1))
+	plt.plot(y_true, label="Expected")
+	plt.plot(y_pred, label="Predicted")
+	plt.xlabel("Sample Index")
+	plt.ylabel("Value")
+	plt.title("Predicted vs Expected Values")
+	plt.legend()
+	plt.show()
+	# make it so that future steps are predicted as well
