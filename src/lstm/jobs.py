@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
 
 
 def split_sequence(sequence: np.ndarray, 
@@ -90,3 +91,22 @@ def train_val_test_split(df: pd.DataFrame,
 	test_df = df.iloc[val_end:]
 	return train_df, val_df, test_df
 
+def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, target_col: str = "load_mwh") -> tuple[np.ndarray, np.ndarray, np.ndarray, StandardScaler, StandardScaler]:
+	"""Scale train, validation, and test sets using StandardScaler.
+
+	Args:
+		train_df (pd.DataFrame): Training DataFrame.
+		val_df (pd.DataFrame): Validation DataFrame.
+		test_df (pd.DataFrame): Test DataFrame.
+
+	Returns:
+		Scaled train, validation, and test arrays, plus feature_scaler and target_scaler.	"""
+	feature_scaler = StandardScaler()
+	target_scaler = StandardScaler()
+	train_scaled = feature_scaler.fit_transform(train_df)
+	val_scaled = feature_scaler.transform(val_df)
+	test_scaled = feature_scaler.transform(test_df)
+	target_scaler.fit(train_df[[target_col]])
+
+
+	return train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler
