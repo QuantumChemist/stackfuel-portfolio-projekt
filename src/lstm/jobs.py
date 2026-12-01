@@ -18,9 +18,12 @@ def split_sequence(sequence: np.ndarray,
 		tuple[np.ndarray, np.ndarray]: Tuple containing input windows (X) and targets (y).
 	Code ispired from: # https://machinelearningmastery.com/how-to-develop-lstm-models-for-time-series-forecasting/
 	"""
-	X, y = [], []
+	if len(sequence) < n_steps_in + n_steps_out:
+		raise ValueError("Sequence is too short for the given input and output steps.")
 	if sequence.ndim == 1:
 		sequence = sequence.reshape((len(sequence), 1))
+
+	X, y = [], []
 	for i in range(len(sequence)):
 		# find the end of this pattern
 		end_ix = i + n_steps_in
