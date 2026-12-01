@@ -8,9 +8,14 @@ import pandas as pd
 
 
 @dataclass
-class LstmForecastingWorkflow:
+class UnivariantLstmForecastingWorkflow:
     data_path: Path
     model_path: Path
     results_path: Path
 
-    
+
+@dataclass
+class MultivariantLstmForecastingWorkflow:
+    data_path: Path
+    model_path: Path
+    results_path: Path
