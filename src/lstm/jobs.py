@@ -1,6 +1,9 @@
 """LSTM jobs for energy forecasting."""
 
+from pathlib import Path
+
 import numpy as np
+import pandas as pd
 
 
 def split_sequence(sequence: np.ndarray, 
