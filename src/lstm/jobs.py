@@ -37,3 +37,14 @@ def split_sequence(sequence: np.ndarray,
 		y.append(seq_y)
 	return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
+def load_data(file_path: str) -> np.ndarray:
+	"""Load time series data from a CSV file.
+
+	Args:
+		file_path (str): Path to the CSV file.
+
+	Returns:
+		np.ndarray: Loaded data as a NumPy array.
+	"""
+	return np.loadtxt(file_path, delimiter=',', skiprows=1)
+
