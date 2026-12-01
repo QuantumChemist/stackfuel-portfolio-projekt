@@ -1,10 +1,23 @@
 """LSTM jobs for energy forecasting."""
 
-# https://machinelearningmastery.com/how-to-develop-lstm-models-for-time-series-forecasting/
 import numpy as np
 
 
-def split_sequence(sequence, n_steps_in, n_steps_out, target_col_idx: int = 0):
+def split_sequence(sequence: np.ndarray, 
+                   n_steps_in: int, n_steps_out: int, 
+				   target_col_idx: int = 0) -> tuple[np.ndarray, np.ndarray]:
+	"""Split a 1D or 2D sequence array into sliding input windows and targets.
+
+	Args:
+		sequence (np.ndarray): Input sequence array.
+		n_steps_in (int): Number of time steps for input windows.
+		n_steps_out (int): Number of time steps for output targets.
+		target_col_idx (int, optional): Index of the target column in the sequence. Defaults to 0.
+
+	Returns:
+		tuple[np.ndarray, np.ndarray]: Tuple containing input windows (X) and targets (y).
+	Code ispired from: # https://machinelearningmastery.com/how-to-develop-lstm-models-for-time-series-forecasting/
+	"""
 	X, y = [], []
 	if sequence.ndim == 1:
 		sequence = sequence.reshape((len(sequence), 1))
