@@ -5,9 +5,10 @@ Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeins
 
 - E-Commerce/Beratungsaspekte auch einarbeiten
 
-1. LSTM (ohne Wetterdaten)
-2. LSTM (Wetter: nur Frankfurt)
-3. LSTM (Wetter: 4-Städte-Schnitt)
+1. Univariantes LSTM
+2. Multivariantes LSTM (ohne Wetterdaten)
+3. Multivariantes LSTM (Wetter: nur Frankfurt)
+4. Multivariantes LSTM (Wetter: 4-Städte-Schnitt)
 
 ## Datenquellen & Lizenzen
 
