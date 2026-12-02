@@ -22,3 +22,7 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 * **Historische Wetterdaten & Wetterprognosen:**  
   Quelle: [Open-Meteo.com](https://open-meteo.com)  
   Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
+
+
+## ToDos:
+- schauen ob es auf smard.de noch einen Weg gibt, den Datensatz mit expliziter Solar- und Windenergieeinspeisung zu generieren
