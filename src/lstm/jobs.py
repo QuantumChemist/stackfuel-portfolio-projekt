@@ -136,7 +136,7 @@ def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray, target_scale
     return evaluate_prediction(y_test, y_pred_scaled, target_scaler)
 
 
-def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast") -> None:
+def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast", plot_path: Path | str | None = None) -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
 
     plt.figure(figsize=(6, 6))
@@ -147,10 +147,12 @@ def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Pari
     plt.ylabel("Prognostizierte Netzlast [MWh]")
     plt.title(title)
     plt.tight_layout()
+    if plot_path:
+        plt.savefig(plot_path)
     plt.show()
 
 
-def plot_predicted_vs_expected(y_true: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast") -> None:
+def plot_predicted_vs_expected(y_true: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast", plot_path: Path | str | None = None) -> None:
     """Plot non-overlapping multi-day forecast windows against actual values."""
     n_steps_out = y_true.shape[1]	
 
@@ -169,6 +171,8 @@ def plot_predicted_vs_expected(y_true: np.ndarray, y_pred: np.ndarray, start_idx
     plt.title(title)
     plt.legend()
     plt.tight_layout()
+    if plot_path:
+        plt.savefig(plot_path)
     plt.show()
 
 	# make it so that future steps are predicted as well
