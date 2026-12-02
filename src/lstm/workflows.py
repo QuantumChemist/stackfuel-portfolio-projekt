@@ -43,6 +43,7 @@ class BaseLstmForecastingWorkflow:
     loss: str = 'mse'
     epochs: int = 50
     verbose: int = 0
+    experiment_name: str = "univariant"
 
     def run(self, n_steps_in=24, n_steps_out=24, n_features=1): # x: features, y: target
         """Run the LSTM forecasting workflow.
@@ -77,7 +78,7 @@ class BaseLstmForecastingWorkflow:
         y_pred = model.predict(x_test, verbose=self.verbose)
         return y_pred, feature_scaler, target_scaler
 
-    def evaluate(self, y_pred, y_true, target_scaler=None):
+    def evaluate(self, y_pred, y_true):
         """Evaluate the model's prediction against the true values.
 
         Args:
@@ -88,10 +89,11 @@ class BaseLstmForecastingWorkflow:
         Returns:
             dict: Evaluation metrics.
         """
-        if target_scaler is not None:
-            y_pred = target_scaler.inverse_transform(y_pred)
-            y_true = target_scaler.inverse_transform(y_true)
-        return f'Naive Baseline: {evaluate_naive_baseline(y_pred, y_true)} \n Current Model: S{evaluate_prediction(y_pred, y_true)}'
+        result = f'Naive Baseline: {evaluate_naive_baseline(y_pred, y_true)} \n Current Model: S{evaluate_prediction(y_pred, y_true)}'
+        with open(self.results_path + "results.txt", "w") as f:
+            f.write(result)
+
+        return result
 
     def plot(self, y_true, y_pred):
         """Plot the predicted values against the true values.
@@ -100,8 +102,8 @@ class BaseLstmForecastingWorkflow:
             y_pred (array-like): Predicted values.
             y_true (array-like): True values.
         """
-        plot_parity_graph(y_true, y_pred)
-        plot_predicted_vs_expected(y_true, y_pred)
+        plot_parity_graph(y_true, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png")
+        plot_predicted_vs_expected(y_true, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png")
 
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
