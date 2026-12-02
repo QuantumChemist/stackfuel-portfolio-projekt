@@ -9,6 +9,17 @@ from keras.layers import LSTM, Dense
 from keras.models import Sequential
 from numpy import hstack
 
+from lstm.jobs import (
+    evaluate_naive_baseline,
+    evaluate_prediction,
+    load_data,
+    plot_parity_graph,
+    plot_predicted_vs_expected,
+    scale_data,
+    split_sequence,
+    train_val_test_split,
+)
+
 # Schema:
 # 1. load_data
 # 2. train_val_test_split
@@ -68,7 +79,7 @@ dataset = hstack((in_seq1, in_seq2, out_seq))
 # choose a number of time steps
 n_steps_in, n_steps_out = 3, 2
 # covert into input/output
-X, y = split_sequences(dataset, n_steps_in, n_steps_out)
+X, y = split_sequence(dataset, n_steps_in, n_steps_out)
 print(X.shape, y.shape)
 # summarize the data
 for i in range(len(X)):
