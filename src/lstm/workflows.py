@@ -27,17 +27,20 @@ from lstm.jobs import (
 # 4. split_sequence
 
 @dataclass
-class UnivariantLstmForecastingWorkflow:
+class BaseLstmForecastingWorkflow:
     data_path: Path
     model_path: Path
     results_path: Path
+
+@dataclass
+class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
+    # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
+
 
 
 @dataclass
-class MultivariantLstmForecastingWorkflow:
-    data_path: Path
-    model_path: Path
-    results_path: Path
+class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
+    # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
 
 
 # code zwischen parken
