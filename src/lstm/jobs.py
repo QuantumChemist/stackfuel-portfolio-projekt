@@ -136,7 +136,7 @@ def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray, target_scale
     return evaluate_prediction(y_test, y_pred_scaled, target_scaler)
 
 
-def plot_parity_plot(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast") -> None:
+def plot_parity_graph(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast") -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
     y_true = target_scaler.inverse_transform(y_true_scaled).ravel()
     y_pred = target_scaler.inverse_transform(y_pred_scaled).ravel()
