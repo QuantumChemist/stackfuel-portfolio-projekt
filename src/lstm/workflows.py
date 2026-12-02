@@ -25,6 +25,10 @@ from lstm.jobs import (
 # 2. train_val_test_split
 # 3. scale_data
 # 4. split_sequence
+# 5. define model
+# 6. fit model
+# 7. make prediction
+# 8. evaluate prediction
 
 @dataclass
 class BaseLstmForecastingWorkflow:
