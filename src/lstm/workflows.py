@@ -35,6 +35,7 @@ class BaseLstmForecastingWorkflow:
     data_path: Path
     model_path: Path
     results_path: Path
+    target_column: str = 'load_mwh'
     unit: int = 100
     activation: str = 'relu'
     return_sequences: bool = True
@@ -54,7 +55,7 @@ class BaseLstmForecastingWorkflow:
         # define input sequence
         df = load_data(self.data_path)
         train, val, test = train_val_test_split(df)
-        train_scaled, val_scaled, test_scaled, target_scaler = scale_data(train, val, test)
+        train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler = scale_data(train, val, test, target_column=self.target_column)
         # split into samples
         x_train, y_train = split_sequence(train_scaled, n_steps_in=n_steps_in, n_steps_out=n_steps_out)
         x_val, y_val = split_sequence(val_scaled, n_steps_in=n_steps_in, n_steps_out=n_steps_out)
@@ -74,19 +75,33 @@ class BaseLstmForecastingWorkflow:
         # prediction
         x_test = x_test[0].reshape((1, n_steps_in, n_features))
         y_pred = model.predict(x_test, verbose=self.verbose)
-        return y_pred
+        return y_pred, feature_scaler, target_scaler
 
-    def evaluate(self, y_pred, y_true):
+    def evaluate(self, y_pred, y_true, target_scaler=None):
         """Evaluate the model's prediction against the true values.
 
         Args:
             y_pred (array-like): Predicted values.
             y_true (array-like): True values.
+            target_scaler (sklearn.preprocessing scaler, optional): Scaler used for the target variable. Defaults to None.
 
         Returns:
             dict: Evaluation metrics.
         """
+        if target_scaler is not None:
+            y_pred = target_scaler.inverse_transform(y_pred)
+            y_true = target_scaler.inverse_transform(y_true)
         return f'Naive Baseline: {evaluate_naive_baseline(y_pred, y_true)} \n Current Model: S{evaluate_prediction(y_pred, y_true)}'
+
+    def plot(self, y_true, y_pred):
+        """Plot the predicted values against the true values.
+
+        Args:
+            y_pred (array-like): Predicted values.
+            y_true (array-like): True values.
+        """
+        plot_parity_graph(y_true, y_pred)
+        plot_predicted_vs_expected(y_true, y_pred)
 
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):

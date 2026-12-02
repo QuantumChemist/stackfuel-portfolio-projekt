@@ -136,10 +136,8 @@ def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray, target_scale
     return evaluate_prediction(y_test, y_pred_scaled, target_scaler)
 
 
-def plot_parity_graph(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast") -> None:
+def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast") -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
-    y_true = target_scaler.inverse_transform(y_true_scaled).ravel()
-    y_pred = target_scaler.inverse_transform(y_pred_scaled).ravel()
 
     plt.figure(figsize=(6, 6))
     plt.scatter(y_true, y_pred, alpha=0.25, s=10)
@@ -152,11 +150,9 @@ def plot_parity_graph(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, targ
     plt.show()
 
 
-def plot_predicted_vs_expected(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast") -> None:
+def plot_predicted_vs_expected(y_true: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast") -> None:
     """Plot non-overlapping multi-day forecast windows against actual values."""
-    n_steps_out = y_true_scaled.shape[1]	
-    y_true = target_scaler.inverse_transform(y_true_scaled)
-    y_pred = target_scaler.inverse_transform(y_pred_scaled)
+    n_steps_out = y_true.shape[1]	
 
     # Schrittweite = n_steps_out (24h), damit aufeinanderfolgende Tage nahtlos anschließen
     end_idx = min(start_idx + n_days * n_steps_out, len(y_true))
