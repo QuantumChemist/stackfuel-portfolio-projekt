@@ -1,0 +1,1 @@
+"""Tests module for the LSTM energy forecasting project."""
