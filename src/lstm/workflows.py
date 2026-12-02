@@ -31,6 +31,58 @@ class BaseLstmForecastingWorkflow:
     data_path: Path
     model_path: Path
     results_path: Path
+    unit: int = 100
+    activation: str = 'relu'
+    return_sequences: bool = True
+    optimizer: str = 'adam'
+    loss: str = 'mse'
+    epochs: int = 50
+    verbose: int = 0
+
+    def run(self, n_steps_in=24, n_steps_out=24, n_features=1): # x: features, y: target
+        """Run the LSTM forecasting workflow.
+
+        Args:
+            n_steps_in (int): Number of input time steps.
+            n_steps_out (int): Number of output time steps.
+            n_features (int): Number of features in the input data.
+        """
+        # define input sequence
+        df = load_data(self.data_path)
+        train, val, test = train_val_test_split(df)
+        train_scaled, val_scaled, test_scaled, target_scaler = scale_data(train, val, test)
+        # split into samples
+        x_train, y_train = split_sequence(train_scaled, n_steps_in=n_steps_in, n_steps_out=n_steps_out)
+        x_val, y_val = split_sequence(val_scaled, n_steps_in=n_steps_in, n_steps_out=n_steps_out)
+        x_test, y_test = split_sequence(test_scaled, n_steps_in=n_steps_in, n_steps_out=n_steps_out)
+        # reshape from [samples, timesteps] into [samples, timesteps, features]
+        x_train = x_train.reshape((x_train.shape[0], x_train.shape[1], n_features))
+        x_val = x_val.reshape((x_val.shape[0], x_val.shape[1], n_features))
+        x_test = x_test.reshape((x_test.shape[0], x_test.shape[1], n_features))
+        # define model
+        model = Sequential()
+        model.add(LSTM(self.unit, activation=self.activation, return_sequences=self.return_sequences, input_shape=(n_steps_in, n_features)))
+        model.add(LSTM(self.unit, activation=self.activation))
+        model.add(Dense(n_steps_out))
+        model.compile(optimizer=self.optimizer, loss=self.loss)
+        # fit model
+        model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val))
+        # prediction
+        x_test = x_test[0].reshape((1, n_steps_in, n_features))
+        y_pred = model.predict(x_test, verbose=self.verbose)
+        return y_pred
+
+    def evaluate(self, y_pred, y_true):
+        """Evaluate the model's prediction against the true values.
+
+        Args:
+            y_pred (array-like): Predicted values.
+            y_true (array-like): True values.
+
+        Returns:
+            dict: Evaluation metrics.
+        """
+        return f'Naive Baseline: {evaluate_naive_baseline(y_pred, y_true)} \n Current Model: S{evaluate_prediction(y_pred, y_true)}'
 
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
@@ -43,29 +95,9 @@ class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
 
 
-# code zwischen parken
-# define input sequence
-raw_seq = [10, 20, 30, 40, 50, 60, 70, 80, 90]
-# choose a number of time steps
-n_steps_in, n_steps_out = 3, 2
-# split into samples
-X, y = split_sequence(raw_seq, n_steps_in, n_steps_out)
-# reshape from [samples, timesteps] into [samples, timesteps, features]
-n_features = 1
-X = X.reshape((X.shape[0], X.shape[1], n_features))
-# define model
-model = Sequential()
-model.add(LSTM(100, activation='relu', return_sequences=True, input_shape=(n_steps_in, n_features)))
-model.add(LSTM(100, activation='relu'))
-model.add(Dense(n_steps_out))
-model.compile(optimizer='adam', loss='mse')
-# fit model
-model.fit(X, y, epochs=50, verbose=0)
-# demonstrate prediction
-x_input = array([70, 80, 90])
-x_input = x_input.reshape((1, n_steps_in, n_features))
-yhat = model.predict(x_input, verbose=0)
-print(yhat)
+
+
+
 
 
 
