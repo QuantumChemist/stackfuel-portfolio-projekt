@@ -34,22 +34,22 @@ class BaseLstmForecastingWorkflow:
     data_path: Path
     model_path: Path
     results_path: Path
+    experiment_name: str = "base"
     unit: int = 100
     activation: str = 'tanh'  # 'relu'
     optimizer: str = 'adam'
     loss: str = 'mse'
     epochs: int = 50
     verbose: int = 0
-    experiment_name: str = "univariant"
     n_steps_in: int = 168
     n_steps_out: int = 24
     seed: int = 42
 
-    def run(self, feature_cols: list, target_col: str = 'load_mwh', index_col: str = 'timestamp'): # x: features, y: target
+    def run(self, feature_cols: list[str], target_col: str = 'load_mwh', index_col: str = 'timestamp'): # x: features, y: target
         """Run the LSTM forecasting workflow.
 
         Args:
-            feature_cols (list): List of feature column names in the input data.
+            feature_cols (list[str]): List of feature column names in the input data.
             target_col (str): Name of the target column. Defaults to 'load_mwh'.
             index_col (str): Name of the index column. Defaults to 'timestamp'.
         """
@@ -115,15 +115,26 @@ class BaseLstmForecastingWorkflow:
         plot_parity_graph(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png")
         plot_predicted_vs_expected(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png")
 
-@dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
-    # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
-    pass 
+    experiment_name: str = "univariant"
+    def run(self, feature_cols: list[str] | None = None, **kwargs):
+        if feature_cols is None:
+            feature_cols = ['load_mwh'] # weil mutable blablabla
+        return super().run(feature_cols, **kwargs)
 
-
-
-@dataclass
 class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
-    # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
-    pass
+    @classmethod
+    def no_weather(cls, **kwargs):
+        kwargs['experiment_name'] = 'multivariat_no_weather'
+        return cls(**kwargs)
+    
+    @classmethod
+    def frankfurt(cls, **kwargs):
+        kwargs['experiment_name'] = 'multivariat_frankfurt'
+        return cls(**kwargs)
+    
+    @classmethod
+    def four_cities(cls, **kwargs):
+        kwargs['experiment_name'] = 'multivariat_4cities'
+        return cls(**kwargs)
 
