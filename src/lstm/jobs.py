@@ -44,7 +44,7 @@ def split_sequence(sequence: np.ndarray,
 		y.append(seq_y)
 	return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
-def load_data(file_path: Path | str,
+def load_data(file_path: Path | str, # Annahme: Saubere Daten in CSV-Format (ich weiß das kann auch zu Fehlern führen)
               feature_cols: list[str] | None = None,
 			  target_col: str = "load_mwh",
 			  index_col: str = "timestamp") -> pd.DataFrame:
@@ -126,6 +126,21 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 	test_scaled = feature_scaler.transform(test_df)
 
 	return train_scaled, val_scaled, test_scaled, feature_scaler
+
+def inverse_scale_target(y_scaled: np.ndarray, feature_scaler: StandardScaler, target_col_idx: int = 0) -> np.ndarray:
+    """Inverse transform the scaled target column using the feature scaler.
+
+    Works on arrays of any shape, e.g. (N, 24) predictions or (N, 168) input windows.
+
+    Args:
+        y_scaled (np.ndarray): Scaled target values.
+        feature_scaler (StandardScaler): Fitted feature scaler.
+        target_col_idx (int, optional): Index of the target column in the original data. Defaults to 0.
+
+    Returns:
+        np.ndarray: Inverse transformed target values with the same shape as the input.
+    """
+    return y_scaled * feature_scaler.scale_[target_col_idx] + feature_scaler.mean_[target_col_idx]  # ist das inverse weil StandardScaler beim Skalieren Folgendes rechnet: z = (x - mean) / scale
 
 def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     """Evaluate predictions using MAE, RMSE, and MAPE in original MWh units."""
