@@ -76,16 +76,16 @@ def load_data(file_path: Path | str, # Annahme: Saubere Daten in CSV-Format (ich
 
 
 def train_val_test_split(df: pd.DataFrame, 
-                         train_size: float = 0.7, # 70/15/15 spplit für saisonale Daten dann 3,5 Jahre/9 Monate/9Monate
-                         val_size: float = 0.15,
-                         test_size: float = 0.15) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+                         train_size: float = 0.6, # 60/20/20 spplit für saisonale Daten dann 3/1/1 Jahre
+                         val_size: float = 0.2,
+                         test_size: float = 0.2) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 	"""Split a DataFrame into train, validation, and test sets chronologically.
 
 	Args:
 		df (pd.DataFrame): Input DataFrame.
-		train_size (float, optional): Proportion of data for the training set. Defaults to 0.7.
-		val_size (float, optional): Proportion of data for the validation set. Defaults to 0.15.
-		test_size (float, optional): Proportion of data for the test set. Defaults to 0.15.
+		train_size (float, optional): Proportion of data for the training set. Defaults to 0.6.
+		val_size (float, optional): Proportion of data for the validation set. Defaults to 0.2.
+		test_size (float, optional): Proportion of data for the test set. Defaults to 0.2.
 
 	Returns:
 		tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: Train, validation, and test DataFrames.
