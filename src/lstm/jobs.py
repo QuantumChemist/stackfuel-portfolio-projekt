@@ -95,7 +95,7 @@ def train_val_test_split(df: pd.DataFrame,
 	test_df = df.iloc[val_end:]
 	return train_df, val_df, test_df
 
-def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, target_col: str = "load_mwh") -> tuple[np.ndarray, np.ndarray, np.ndarray, StandardScaler, StandardScaler]:
+def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, target_col: str = "load_mwh") -> tuple[np.ndarray, np.ndarray, np.ndarray, StandardScaler]:
 	"""Scale train, validation, and test sets using StandardScaler.
 
 	Args:
@@ -104,15 +104,21 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 		test_df (pd.DataFrame): Test DataFrame.
 
 	Returns:
-		Scaled train, validation, and test arrays, plus feature_scaler and target_scaler.	"""
+		Scaled train, validation, and test arrays, plus feature_scaler.	"""
+
+	if train_df.columns[0] != target_col:
+		raise ValueError(f"The first column of train_df must be the target column '{target_col}'.")
+	if val_df.columns[0] != target_col:
+		raise ValueError(f"The first column of val_df must be the target column '{target_col}'.")
+	if test_df.columns[0] != target_col:
+		raise ValueError(f"The first column of test_df must be the target column '{target_col}'.")
+	
 	feature_scaler = StandardScaler()
-	target_scaler = StandardScaler()
 	train_scaled = feature_scaler.fit_transform(train_df)
 	val_scaled = feature_scaler.transform(val_df)
 	test_scaled = feature_scaler.transform(test_df)
-	target_scaler.fit(train_df[[target_col]])
 
-	return train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler
+	return train_scaled, val_scaled, test_scaled, feature_scaler
 
 def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     """Evaluate predictions using MAE, RMSE, and MAPE in original MWh units."""

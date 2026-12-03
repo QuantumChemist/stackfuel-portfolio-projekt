@@ -55,7 +55,7 @@ class BaseLstmForecastingWorkflow:
         # define input sequence
         df = load_data(self.data_path, feature_cols=feature_cols, target_col=target_col, index_col=index_col)
         train, val, test = train_val_test_split(df)
-        train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler = scale_data(train, val, test, target_col=target_col)
+        train_scaled, val_scaled, test_scaled, feature_scaler = scale_data(train, val, test, target_col=target_col)
         # split into samples
         x_train, y_train = split_sequence(train_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
         x_val, y_val = split_sequence(val_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
@@ -70,10 +70,9 @@ class BaseLstmForecastingWorkflow:
         model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val))
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
-        y_pred = target_scaler.inverse_transform(model.predict(x_test, verbose=self.verbose)) # das target kommt sonst skaliert aus der vorhersage und das kann später im parity plot usw. zu problememn führen
+        y_pred = model.predict(x_test, verbose=self.verbose) 
         x_test = feature_scaler.inverse_transform(x_test)
-        y_test = target_scaler.inverse_transform(y_test)
-        return x_test, y_test, y_pred, model, feature_scaler, target_scaler
+        return x_test, y_test, y_pred, model, feature_scaler
 
     def evaluate(self, x_test, y_test, y_pred):
         """Evaluate the model's prediction against the true values.
