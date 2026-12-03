@@ -102,9 +102,11 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 		train_df (pd.DataFrame): Training DataFrame.
 		val_df (pd.DataFrame): Validation DataFrame.
 		test_df (pd.DataFrame): Test DataFrame.
+		target_col (str, optional): Name of the target column. Defaults to "load_mwh".
 
 	Returns:
-		Scaled train, validation, and test arrays, plus feature_scaler.	"""
+		Scaled train, validation, and test arrays, plus feature_scaler.	
+		"""
 
 	if train_df.columns[0] != target_col:
 		raise ValueError(f"The first column of train_df must be the target column '{target_col}'.")
@@ -114,7 +116,7 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 		raise ValueError(f"The first column of test_df must be the target column '{target_col}'.")
 	
 	feature_scaler = StandardScaler()
-	train_scaled = feature_scaler.fit_transform(train_df)
+	train_scaled = feature_scaler.fit_transform(train_df) # target wird hier ausdrücklichS mitskaliert!!!
 	val_scaled = feature_scaler.transform(val_df)
 	test_scaled = feature_scaler.transform(test_df)
 
