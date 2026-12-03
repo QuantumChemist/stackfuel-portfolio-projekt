@@ -3,12 +3,15 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+import tensorflow as tf
 from keras.layers import LSTM, Dense
 from keras.models import Sequential
 
 from lstm.jobs import (
     evaluate_naive_baseline,
     evaluate_prediction,
+    inverse_scale_target,
     load_data,
     plot_parity_graph,
     plot_predicted_vs_expected,
@@ -34,7 +37,6 @@ class BaseLstmForecastingWorkflow:
     results_path: Path
     unit: int = 100
     activation: str = 'tanh'  # 'relu'
-    return_sequences: bool = True
     optimizer: str = 'adam'
     loss: str = 'mse'
     epochs: int = 50
@@ -42,6 +44,7 @@ class BaseLstmForecastingWorkflow:
     experiment_name: str = "univariant"
     n_steps_in: int = 168
     n_steps_out: int = 24
+    seed: int = 42
 
     def run(self, feature_cols: list, target_col: str = 'load_mwh', index_col: str = 'timestamp'): # x: features, y: target
         """Run the LSTM forecasting workflow.
@@ -49,9 +52,12 @@ class BaseLstmForecastingWorkflow:
         Args:
             feature_cols (list): List of feature column names in the input data.
             target_col (str): Name of the target column. Defaults to 'load_mwh'.
-            n_steps_in (int): Number of input time steps.
-            n_steps_out (int): Number of output time steps.
+            index_col (str): Name of the index column. Defaults to 'timestamp'.
         """
+        # Set seed for reproducibility
+        tf.random.set_seed(self.seed)
+        np.random.seed(self.seed)
+        
         # define input sequence
         df = load_data(self.data_path, feature_cols=feature_cols, target_col=target_col, index_col=index_col)
         train, val, test = train_val_test_split(df)
@@ -60,9 +66,9 @@ class BaseLstmForecastingWorkflow:
         x_train, y_train = split_sequence(train_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
         x_val, y_val = split_sequence(val_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
         x_test, y_test = split_sequence(test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
-        # define model
+        # define model > mehrere Layer
         model = Sequential()
-        model.add(LSTM(units=self.unit, activation=self.activation, return_sequences=self.return_sequences, input_shape=(self.n_steps_in, len(feature_cols))))
+        model.add(LSTM(units=self.unit, activation=self.activation, return_sequences=True, input_shape=(self.n_steps_in, x_train.shape[2]))) # return_sequences muss True sein für die erste LSTM-Schicht, sonst bekommt zweiter LSTM-Schicht 2D-Input und das Modell bricht
         model.add(LSTM(units=self.unit, activation=self.activation))
         model.add(Dense(self.n_steps_out)) # output layer
         model.compile(optimizer=self.optimizer, loss=self.loss)
@@ -71,7 +77,10 @@ class BaseLstmForecastingWorkflow:
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
         y_pred = model.predict(x_test, verbose=self.verbose) 
-        x_test = feature_scaler.inverse_transform(x_test)
+        # inver scale einfach alles lol
+        x_test[:, :, 0] = inverse_scale_target(x_test[:, :, 0], feature_scaler) # Lastkanal in MWh für die Baseline
+        y_test = inverse_scale_target(y_test, feature_scaler)
+        y_pred = inverse_scale_target(y_pred, feature_scaler)
         return x_test, y_test, y_pred, model, feature_scaler
 
     def evaluate(self, x_test, y_test, y_pred):
@@ -104,10 +113,12 @@ class BaseLstmForecastingWorkflow:
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
+    pass 
 
 
 
 @dataclass
 class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     # Inherits data_path, model_path, and results_path from BaseLstmForecastingWorkflow
+    pass
 
