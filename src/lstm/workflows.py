@@ -1,5 +1,6 @@
 """LSTM workflows for energy forecasting."""
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,7 +31,7 @@ from lstm.jobs import (
 # 8. evaluate prediction
 
 @dataclass
-class BaseLstmForecastingWorkflow:
+class BaseLstmForecastingWorkflow(ABC):
     """Base class for LSTM forecasting workflows."""
     data_path: Path
     model_path: Path
@@ -46,16 +47,13 @@ class BaseLstmForecastingWorkflow:
     n_steps_out: int = 24
     seed: int = 42
 
-    def _prepare_feature_cols(
-        self, feature_cols: list[str] | None, target_col: str
-    ) -> list[str]:
-        """Resolve and validate feature columns in subclasses."""
-        if not feature_cols:
-            msg = "feature_cols must be provided."
-            raise ValueError(msg)
-        return feature_cols
 
-    def run(self, feature_cols: list[str] | None = None, target_col: str = 'load_mwh', index_col: str = 'timestamp'): # x: features, y: target
+    @abstractmethod
+    def _prepare_feature_cols( self, target_col: str, feature_cols: list[str] | None = None) -> list[str]:
+        """Resolve and validate feature columns in subclasses."""
+        raise NotImplementedError("Subclasses must implement this method.")
+
+    def run(self, target_col: str = 'load_mwh', feature_cols: list[str] | None = None, index_col: str = 'timestamp'): # x: features, y: target
         """Run the LSTM forecasting workflow.
 
         Args:
@@ -63,7 +61,7 @@ class BaseLstmForecastingWorkflow:
             target_col (str): Name of the target column. Defaults to 'load_mwh'.
             index_col (str): Name of the index column. Defaults to 'timestamp'.
         """
-        feature_cols = self._prepare_feature_cols(feature_cols, target_col)
+        feature_cols = self._prepare_feature_cols(target_col, feature_cols)
 
         # Set seed for reproducibility
         tf.random.set_seed(self.seed)
@@ -131,21 +129,17 @@ class BaseLstmForecastingWorkflow:
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Univariate LSTM forecasting workflow."""
     experiment_name: str = "univariant"
-    def _prepare_feature_cols( # was ich noch doof finde für univariant bruache ich gar keine feature_cols weil das ist ja das target_col
-        self, feature_cols: list[str] | None, target_col: str
-    ) -> list[str]:
-        if feature_cols is None:
-            return [target_col]
-        if len(feature_cols) != 1 or feature_cols != target_col:
+    def _prepare_feature_cols( self, target_col: str, feature_cols: None = None) -> list[str]:
+        if target_col is None:
+            raise ValueError("target_col must be provided.")
+        if feature_cols is not None:
             raise ValueError(f"Univariate workflow only accepts ['{target_col}'].")
-        return feature_cols
+        return [target_col]
     
 @dataclass
 class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
-    def _prepare_feature_cols(
-        self, feature_cols: list[str] | None, target_col: str
-    ) -> list[str]:
+    def _prepare_feature_cols(self, target_col: str, feature_cols: list[str]) -> list[str]:
         if not feature_cols or len(feature_cols) < 2:
             raise ValueError("Multivariate workflow requires at least 2 feature columns.")
         return feature_cols
