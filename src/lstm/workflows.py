@@ -75,33 +75,32 @@ class BaseLstmForecastingWorkflow:
         y_test = target_scaler.inverse_transform(y_test)
         return x_test, y_test, y_pred, model, feature_scaler, target_scaler
 
-    def evaluate(self, x_test, y_test, y_pred, y_true):
+    def evaluate(self, x_test, y_test, y_pred):
         """Evaluate the model's prediction against the true values.
 
         Args:
             x_test (array-like): Test input features.
             y_test (array-like): Test target values.
             y_pred (array-like): Predicted values.
-            y_true (array-like): True values.
 
         Returns:
             dict: Evaluation metrics.
         """
-        result = f'Naive Baseline: {evaluate_naive_baseline(x_test, y_test)} \n Current Model: {evaluate_prediction(y_pred, y_true)}'
+        result = f'Naive Baseline: {evaluate_naive_baseline(x_test, y_test)} \n Current Model: {evaluate_prediction(y_test, y_pred)}'
         with open(self.results_path / f"{self.experiment_name}_results.txt", "w") as f:
             f.write(result)
 
         return result
 
-    def plot(self, y_true, y_pred):
+    def plot(self, y_test, y_pred):
         """Plot the predicted values against the true values.
 
         Args:
+            y_test (array-like): Test target values.
             y_pred (array-like): Predicted values.
-            y_true (array-like): True values.
         """
-        plot_parity_graph(y_true, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png")
-        plot_predicted_vs_expected(y_true, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png")
+        plot_parity_graph(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png")
+        plot_predicted_vs_expected(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png")
 
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
