@@ -22,6 +22,7 @@ def split_sequence(sequence: np.ndarray,
 
 	Returns:
 		tuple[np.ndarray, np.ndarray]: Tuple containing input windows (X) and targets (y).
+		
 	Code ispired from: # https://machinelearningmastery.com/how-to-develop-lstm-models-for-time-series-forecasting/
 	"""
 	if len(sequence) < n_steps_in + n_steps_out:
@@ -45,7 +46,8 @@ def split_sequence(sequence: np.ndarray,
 
 def load_data(file_path: Path | str,
               feature_cols: list[int] | None = None,
-			  target_col: str = "load_mwh") -> pd.DataFrame:
+			  target_col: str = "load_mwh",
+			  index_col: str = "timestamp") -> pd.DataFrame:
 	"""Load time series data from a CSV file.
 
 	Args:
@@ -56,7 +58,7 @@ def load_data(file_path: Path | str,
 	Returns:
 		Chronologically sorted pd.DataFrame with target_col at index 0.
 	"""
-	df = pd.read_csv(file_path, index_col="timestamp", parse_dates=True)
+	df = pd.read_csv(file_path, index_col=index_col, parse_dates=True)
 	if target_col not in df.columns:
 		raise ValueError(f"Target column '{target_col}' not found in dataset.")
 	
@@ -110,13 +112,10 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 	test_scaled = feature_scaler.transform(test_df)
 	target_scaler.fit(train_df[[target_col]])
 
-
 	return train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler
 
-def evaluate_prediction(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, target_scaler: StandardScaler) -> dict[str, float]:
+def evaluate_prediction(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     """Evaluate predictions using MAE, RMSE, and MAPE in original MWh units."""
-    y_true = target_scaler.inverse_transform(y_true_scaled)
-    y_pred = target_scaler.inverse_transform(y_pred_scaled)
 
     mae = float(mean_absolute_error(y_true, y_pred))
     rmse = float(root_mean_squared_error(y_true, y_pred))
@@ -129,11 +128,11 @@ def evaluate_prediction(y_true_scaled: np.ndarray, y_pred_scaled: np.ndarray, ta
     }
 
 
-def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray, target_scaler: StandardScaler) -> dict[str, float]:
+def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray) -> dict[str, float]:
     """Evaluate a 24h seasonal persistence baseline (yesterday's profile = tomorrow)."""
     n_steps_out = y_test.shape[1]
-    y_pred_scaled = x_test[:, -n_steps_out:, 0]
-    return evaluate_prediction(y_test, y_pred_scaled, target_scaler)
+    y_pred = x_test[:, -n_steps_out:, 0]
+    return evaluate_prediction(y_test, y_pred)
 
 
 def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast", plot_path: Path | str | None = None) -> None:
