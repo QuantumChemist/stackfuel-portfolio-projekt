@@ -80,9 +80,9 @@ class BaseLstmForecastingWorkflow:
         model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val))
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
-        y_pred = model.predict(x_test, verbose=self.verbose) 
+        y_pred = model.predict(x_test, verbose=self.verbose) # das LSTM nutzt die 168 h in x_test um die nächsten 24 h in y_pred vorherzusagen
         # naive baseline prediction
-        y_naive = naive_baseline(x_test, y_test)
+        y_naive = x_test[:, -self.n_steps_out:, 0]
         # inverse scale einfach alles lol
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)

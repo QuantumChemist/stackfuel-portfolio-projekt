@@ -156,13 +156,6 @@ def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
     }
 
 
-def naive_baseline(x_test: np.ndarray, y_test: np.ndarray) -> dict[str, float]:
-    """Evaluate a 24h seasonal persistence baseline (yesterday's profile = tomorrow)."""
-    n_steps_out = y_test.shape[1]
-    return x_test[:, -n_steps_out:, 0]
-
-
-
 def plot_parity_graph(y_test: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast", plot_path: Path | str | None = None) -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
 
