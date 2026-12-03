@@ -145,8 +145,17 @@ class BaseLstmForecastingWorkflow(ABC):
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Univariate LSTM forecasting workflow."""
-    experiment_name: str = "univariant"
-    def _prepare_feature_cols( self, target_col: str, feature_cols: None = None) -> list[str]:
+    experiment_name: str = "univariate"
+    def _prepare_feature_cols( self, target_col: str, feature_cols: list[str] | None = None) -> list[str]:
+        """Prepare feature columns for univariate workflow.
+
+        Args:
+            target_col (str): Name of the target column.
+            feature_cols (list[str] | None): None. Only listed because the method signature requires it.
+
+        Returns:
+            list[str]: List containing only the target column.
+        """
         if target_col is None:
             raise ValueError("target_col must be provided.")
         if feature_cols is not None:
@@ -157,6 +166,15 @@ class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
 class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
     def _prepare_feature_cols(self, target_col: str, feature_cols: list[str]) -> list[str]:
+        """Prepare feature columns for multivariate workflow.
+
+        Args:
+            target_col (str): Name of the target column.
+            feature_cols (list[str]): List of feature columns.
+
+        Returns:
+            list[str]: List of feature columns including the target column.
+        """
         if not feature_cols or len(feature_cols) < 2:
             raise ValueError("Multivariate workflow requires at least 2 feature columns.")
         if target_col not in feature_cols:
@@ -165,16 +183,19 @@ class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
 
     @classmethod
     def no_weather(cls, **kwargs):
-        kwargs["experiment_name"] = "multivariat_no_weather"
+        """Create a multivariate workflow instance without weather features."""
+        kwargs["experiment_name"] = "multivariate_no_weather"
         return cls(**kwargs)
 
     @classmethod
     def frankfurt(cls, **kwargs):
-        kwargs["experiment_name"] = "multivariat_frankfurt_am_main"
+        """Create a multivariate workflow instance for Frankfurt am Main."""
+        kwargs["experiment_name"] = "multivariate_frankfurt_am_main"
         return cls(**kwargs)
 
     @classmethod
     def four_cities(cls, **kwargs):
-        kwargs["experiment_name"] = "multivariat_four_cities"
+        """Create a multivariate workflow instance for four cities' mean."""
+        kwargs["experiment_name"] = "multivariate_four_cities"
         return cls(**kwargs)
 

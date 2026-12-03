@@ -169,7 +169,7 @@ def plot_parity_graph(y_test: np.ndarray, y_pred: np.ndarray, title: str = "Pari
     plt.tight_layout()
     if plot_path:
         plt.savefig(plot_path)
-    plt.show()
+    plt.show() # optional machen
 
 
 def plot_predicted_vs_expected(y_test: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast", plot_path: Path | str | None = None) -> None:
