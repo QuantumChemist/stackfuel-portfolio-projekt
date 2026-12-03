@@ -82,7 +82,7 @@ class BaseLstmForecastingWorkflow:
         # prediction
         y_pred = model.predict(x_test, verbose=self.verbose) 
         # inver scale einfach alles lol
-        x_test[:, :, 0] = inverse_scale_target(x_test[:, :, 0], feature_scaler) # Lastkanal in MWh für die Baseline
+        x_test[:, :, 0] = inverse_scale_target(x_test[:, :, 0], feature_scaler) # Netzlastkanal in MWh für die Baseline, aus den 168 h in x_test sagt das LSTM/Baseline-Modell die 24h vor = y_pred_test, die wir mit den 24h in y_test vergleichen können
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
         return x_test, y_test, y_pred, model, feature_scaler
