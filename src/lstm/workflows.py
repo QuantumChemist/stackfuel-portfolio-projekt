@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import tensorflow as tf
+from keras.callbacks import EarlyStopping
 from keras.layers import LSTM, Dense
 from keras.models import Sequential
 
@@ -45,7 +46,14 @@ class BaseLstmForecastingWorkflow(ABC):
     verbose: int = 0
     n_steps_in: int = 168
     n_steps_out: int = 24
+    shuffle: bool = False
     seed: int = 42
+    early_stopping_monitor: str = "val_loss"
+    early_stopping_mode: str = "min"
+    early_stopping_patience: int = 10
+    early_stopping_min_delta: float = 1e-4
+    early_stopping_restore_best_weights: bool = True
+    early_stopping_verbose: int = 1
 
 
     @abstractmethod
@@ -85,8 +93,17 @@ class BaseLstmForecastingWorkflow(ABC):
         model.add(LSTM(units=self.unit, activation=self.activation))
         model.add(Dense(self.n_steps_out)) # output layer
         model.compile(optimizer=self.optimizer, loss=self.loss)
+        # define early stopping callback
+        early_stopping = EarlyStopping(
+            monitor=self.early_stopping_monitor,
+            mode=self.early_stopping_mode,
+            patience=self.early_stopping_patience,
+            min_delta=self.early_stopping_min_delta,
+            restore_best_weights=self.early_stopping_restore_best_weights,
+            verbose=self.early_stopping_verbose
+        )
         # fit and save model
-        model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val))
+        model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val), callbacks=[early_stopping], shuffle=self.shuffle)
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
         y_pred = model.predict(x_test, verbose=self.verbose) # das LSTM nutzt die 168 h in x_test um die nächsten 24 h in y_pred vorherzusagen
