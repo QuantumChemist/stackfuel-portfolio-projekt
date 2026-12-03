@@ -142,6 +142,8 @@ class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     def _prepare_feature_cols(self, target_col: str, feature_cols: list[str]) -> list[str]:
         if not feature_cols or len(feature_cols) < 2:
             raise ValueError("Multivariate workflow requires at least 2 feature columns.")
+        if target_col not in feature_cols:
+            raise ValueError(f"Target column '{target_col}' must be included in feature columns.")
         return feature_cols
 
     @classmethod
