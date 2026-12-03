@@ -9,10 +9,10 @@ from keras.layers import LSTM, Dense
 from keras.models import Sequential
 
 from lstm.jobs import (
-    evaluate_naive_baseline,
     evaluate_prediction,
     inverse_scale_target,
     load_data,
+    naive_baseline,
     plot_parity_graph,
     plot_predicted_vs_expected,
     scale_data,
@@ -81,24 +81,26 @@ class BaseLstmForecastingWorkflow:
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
         y_pred = model.predict(x_test, verbose=self.verbose) 
-        # inver scale einfach alles lol
-        x_test[:, :, 0] = inverse_scale_target(x_test[:, :, 0], feature_scaler) # Netzlastkanal in MWh für die Baseline, aus den 168 h in x_test sagt das LSTM/Baseline-Modell die 24h vor = y_pred_test, die wir mit den 24h in y_test vergleichen können
+        # naive baseline prediction
+        y_naive = naive_baseline(x_test, y_test)
+        # inverse scale einfach alles lol
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
-        return x_test, y_test, y_pred, model, feature_scaler
+        y_naive = inverse_scale_target(y_naive, feature_scaler)
+        return y_test, y_pred, y_naive, model, feature_scaler
 
-    def evaluate(self, x_test, y_test, y_pred):
+    def evaluate(self, y_test, y_pred, y_naive):
         """Evaluate the model's prediction against the true values.
 
         Args:
-            x_test (array-like): Test input features.
             y_test (array-like): Test target values.
             y_pred (array-like): Predicted values.
+            y_naive (array-like): Naive baseline predictions.
 
         Returns:
             dict: Evaluation metrics.
         """
-        result = f'Naive Baseline: {evaluate_naive_baseline(x_test, y_test)} \n Current Model: {evaluate_prediction(y_test, y_pred)}'
+        result = f'Naive Baseline: {evaluate_prediction(y_test, y_naive)} \n Current Model: {evaluate_prediction(y_test, y_pred)}'
         with open(self.results_path / f"{self.experiment_name}_results.txt", "w") as f:
             f.write(result)
 
