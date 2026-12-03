@@ -45,14 +45,14 @@ def split_sequence(sequence: np.ndarray,
 	return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
 def load_data(file_path: Path | str,
-              feature_cols: list[int] | None = None,
+              feature_cols: list[str] | None = None,
 			  target_col: str = "load_mwh",
 			  index_col: str = "timestamp") -> pd.DataFrame:
 	"""Load time series data from a CSV file.
 
 	Args:
 		file_path (Path | str): Path to the feature CSV file.
-		feature_cols (list[int] | None, optional): List of column indices to load. Defaults to None.
+		feature_cols (list[str] | None, optional): List of feature column names to load. Defaults to None.
 		target_col (str, optional): Name of the target column. Defaults to "load_mwh".
 
 	Returns:
