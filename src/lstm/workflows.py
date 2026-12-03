@@ -58,6 +58,10 @@ class BaseLstmForecastingWorkflow:
         tf.random.set_seed(self.seed)
         np.random.seed(self.seed)
         
+        # Create output directories
+        self.model_path.mkdir(parents=True, exist_ok=True)
+        self.results_path.mkdir(parents=True, exist_ok=True)
+        
         # define input sequence
         df = load_data(self.data_path, feature_cols=feature_cols, target_col=target_col, index_col=index_col)
         train, val, test = train_val_test_split(df)
