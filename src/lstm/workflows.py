@@ -82,7 +82,7 @@ class BaseLstmForecastingWorkflow:
         # prediction
         y_pred = model.predict(x_test, verbose=self.verbose) # das LSTM nutzt die 168 h in x_test um die nächsten 24 h in y_pred vorherzusagen
         # naive baseline prediction
-        y_naive = x_test[:, -self.n_steps_out:, 0]
+        y_naive = x_test[:, -self.n_steps_out:, 0] # Naive baseline: use the last n_steps_out values from the input sequence as the prediction
         # inverse scale einfach alles lol
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
