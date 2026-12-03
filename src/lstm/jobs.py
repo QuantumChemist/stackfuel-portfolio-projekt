@@ -54,6 +54,7 @@ def load_data(file_path: Path | str,
 		file_path (Path | str): Path to the feature CSV file.
 		feature_cols (list[str] | None, optional): List of feature column names to load. Defaults to None.
 		target_col (str, optional): Name of the target column. Defaults to "load_mwh".
+		index_col (str, optional): Name of the index column. Defaults to "timestamp".
 
 	Returns:
 		Chronologically sorted pd.DataFrame with target_col at index 0.
@@ -66,8 +67,12 @@ def load_data(file_path: Path | str,
 		ordered_cols = [target_col] + [c for c in df.columns if c != target_col]
 	else:
 		ordered_cols = [target_col] + [c for c in feature_cols if c != target_col]
+
+	# one last NaN check für alle Fälle
+	if df[ordered_cols].isna().any().any():
+		raise ValueError("Data contains NaN values.")
 		
-	return df[ordered_cols].sort_index().dropna() 
+	return df[ordered_cols].sort_index()
 
 
 def train_val_test_split(df: pd.DataFrame, 
