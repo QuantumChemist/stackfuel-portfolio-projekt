@@ -3,11 +3,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 from keras.layers import LSTM, Dense
 from keras.models import Sequential
-from numpy import hstack
 
 from lstm.jobs import (
     evaluate_naive_baseline,
@@ -36,14 +33,14 @@ class BaseLstmForecastingWorkflow:
     model_path: Path
     results_path: Path
     unit: int = 100
-    activation: str = 'relu'
+    activation: str = 'tanh'  # 'relu'
     return_sequences: bool = True
     optimizer: str = 'adam'
     loss: str = 'mse'
     epochs: int = 50
     verbose: int = 0
     experiment_name: str = "univariant"
-    n_steps_in: int = 24
+    n_steps_in: int = 168
     n_steps_out: int = 24
 
     def run(self, feature_cols: list, target_col: str = 'load_mwh', index_col: str = 'timestamp'): # x: features, y: target
@@ -67,14 +64,16 @@ class BaseLstmForecastingWorkflow:
         model = Sequential()
         model.add(LSTM(units=self.unit, activation=self.activation, return_sequences=self.return_sequences, input_shape=(self.n_steps_in, len(feature_cols))))
         model.add(LSTM(units=self.unit, activation=self.activation))
-        model.add(Dense(self.n_steps_out))
+        model.add(Dense(self.n_steps_out)) # output layer
         model.compile(optimizer=self.optimizer, loss=self.loss)
         # fit and save model
         model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val))
-        model.save(self.results_path / f"{self.experiment_name}_model.keras")
+        model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
         y_pred = target_scaler.inverse_transform(model.predict(x_test, verbose=self.verbose)) # das target kommt sonst skaliert aus der vorhersage und das kann später im parity plot usw. zu problememn führen
-        return y_pred, model,feature_scaler, target_scaler, y_test
+        x_test = feature_scaler.inverse_transform(x_test)
+        y_test = target_scaler.inverse_transform(y_test)
+        return x_test, y_test, y_pred, model, feature_scaler, target_scaler
 
     def evaluate(self, x_test, y_test, y_pred, y_true):
         """Evaluate the model's prediction against the true values.
@@ -89,7 +88,7 @@ class BaseLstmForecastingWorkflow:
             dict: Evaluation metrics.
         """
         result = f'Naive Baseline: {evaluate_naive_baseline(x_test, y_test)} \n Current Model: {evaluate_prediction(y_pred, y_true)}'
-        with open(self.results_path / "results.txt", "w") as f:
+        with open(self.results_path / f"{self.experiment_name}_results.txt", "w") as f:
             f.write(result)
 
         return result
