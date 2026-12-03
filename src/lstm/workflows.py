@@ -12,7 +12,6 @@ from lstm.jobs import (
     evaluate_prediction,
     inverse_scale_target,
     load_data,
-    naive_baseline,
     plot_parity_graph,
     plot_predicted_vs_expected,
     scale_data,
