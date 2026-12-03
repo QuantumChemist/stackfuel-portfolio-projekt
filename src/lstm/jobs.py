@@ -114,12 +114,12 @@ def scale_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFra
 
 	return train_scaled, val_scaled, test_scaled, feature_scaler, target_scaler
 
-def evaluate_prediction(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
+def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     """Evaluate predictions using MAE, RMSE, and MAPE in original MWh units."""
 
-    mae = float(mean_absolute_error(y_true, y_pred))
-    rmse = float(root_mean_squared_error(y_true, y_pred))
-    mape = float(np.mean(np.abs((y_true - y_pred) / y_true)) * 100)
+    mae = float(mean_absolute_error(y_test, y_pred))
+    rmse = float(root_mean_squared_error(y_test, y_pred))
+    mape = float(np.mean(np.abs((y_test - y_pred) / y_test)) * 100)
 
     return {
         "mae_mwh": round(mae, 1),
@@ -135,12 +135,12 @@ def evaluate_naive_baseline(x_test: np.ndarray, y_test: np.ndarray) -> dict[str,
     return evaluate_prediction(y_test, y_pred)
 
 
-def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast", plot_path: Path | str | None = None) -> None:
+def plot_parity_graph(y_test: np.ndarray, y_pred: np.ndarray, title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast", plot_path: Path | str | None = None) -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
 
     plt.figure(figsize=(6, 6))
-    plt.scatter(y_true, y_pred, alpha=0.25, s=10)
-    min_val, max_val = float(y_true.min()), float(y_true.max())
+    plt.scatter(y_test, y_pred, alpha=0.25, s=10)
+    min_val, max_val = float(y_test.min()), float(y_test.max())
     plt.plot([min_val, max_val], [min_val, max_val], "r--", linewidth=1.5)
     plt.xlabel("Tatsächliche Netzlast [MWh]")
     plt.ylabel("Prognostizierte Netzlast [MWh]")
@@ -151,15 +151,15 @@ def plot_parity_graph(y_true: np.ndarray, y_pred: np.ndarray, title: str = "Pari
     plt.show()
 
 
-def plot_predicted_vs_expected(y_true: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast", plot_path: Path | str | None = None) -> None:
+def plot_predicted_vs_expected(y_test: np.ndarray, y_pred: np.ndarray, start_idx: int = 0, n_days: int = 7, title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast", plot_path: Path | str | None = None) -> None:
     """Plot non-overlapping multi-day forecast windows against actual values."""
-    n_steps_out = y_true.shape[1]	
+    n_steps_out = y_test.shape[1]	
 
     # Schrittweite = n_steps_out (24h), damit aufeinanderfolgende Tage nahtlos anschließen
-    end_idx = min(start_idx + n_days * n_steps_out, len(y_true))
+    end_idx = min(start_idx + n_days * n_steps_out, len(y_test))
     indices = range(start_idx, end_idx, n_steps_out)
 
-    true_series = np.concatenate([y_true[i] for i in indices])
+    true_series = np.concatenate([y_test[i] for i in indices])
     pred_series = np.concatenate([y_pred[i] for i in indices])
 
     plt.figure(figsize=(12, 4))
