@@ -28,5 +28,5 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 ## ToDos:
 - EDA mit expliziter Solar- und Windenergieeinspeisung wiederholen
-- pre-commit hook ausetzen
+- pre-commit hook aufsetzen
 - unit tests schreiben
