@@ -31,17 +31,19 @@ from lstm.jobs import (
 # 7. make prediction
 # 8. evaluate prediction
 
+
 @dataclass
 class BaseLstmForecastingWorkflow(ABC):
     """Base class for LSTM forecasting workflows."""
+
     data_path: Path
     model_path: Path
     results_path: Path
     experiment_name: str = "base"
     unit: int = 100
-    activation: str = 'tanh'  # 'relu'
-    optimizer: str = 'adam'
-    loss: str = 'mse'
+    activation: str = "tanh"  # 'relu'
+    optimizer: str = "adam"
+    loss: str = "mse"
     epochs: int = 50
     verbose: int = 0
     n_steps_in: int = 168
@@ -55,13 +57,19 @@ class BaseLstmForecastingWorkflow(ABC):
     early_stopping_restore_best_weights: bool = True
     early_stopping_verbose: int = 1
 
-
     @abstractmethod
-    def _prepare_feature_cols( self, target_col: str, feature_cols: list[str] | None = None) -> list[str]:
+    def _prepare_feature_cols(
+        self, target_col: str, feature_cols: list[str] | None = None
+    ) -> list[str]:
         """Resolve and validate feature columns in subclasses."""
         raise NotImplementedError("Subclasses must implement this method.")
 
-    def run(self, target_col: str = 'load_mwh', feature_cols: list[str] | None = None, index_col: str = 'timestamp'): # x: features, y: target
+    def run(
+        self,
+        target_col: str = "load_mwh",
+        feature_cols: list[str] | None = None,
+        index_col: str = "timestamp",
+    ):  # x: features, y: target
         """Run the LSTM forecasting workflow.
 
         Args:
@@ -74,24 +82,44 @@ class BaseLstmForecastingWorkflow(ABC):
         # Set seed for reproducibility
         tf.random.set_seed(self.seed)
         np.random.seed(self.seed)
-        
+
         # Create output directories
         self.model_path.mkdir(parents=True, exist_ok=True)
         self.results_path.mkdir(parents=True, exist_ok=True)
-        
+
         # define input sequence
-        df = load_data(self.data_path, feature_cols=feature_cols, target_col=target_col, index_col=index_col)
+        df = load_data(
+            self.data_path,
+            feature_cols=feature_cols,
+            target_col=target_col,
+            index_col=index_col,
+        )
         train, val, test = train_val_test_split(df)
-        train_scaled, val_scaled, test_scaled, feature_scaler = scale_data(train, val, test, target_col=target_col)
+        train_scaled, val_scaled, test_scaled, feature_scaler = scale_data(
+            train, val, test, target_col=target_col
+        )
         # split into samples
-        x_train, y_train = split_sequence(train_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
-        x_val, y_val = split_sequence(val_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
-        x_test, y_test = split_sequence(test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out)
+        x_train, y_train = split_sequence(
+            train_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
+        x_val, y_val = split_sequence(
+            val_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
+        x_test, y_test = split_sequence(
+            test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
         # define model > mehrere Layer
         model = Sequential()
-        model.add(LSTM(units=self.unit, activation=self.activation, return_sequences=True, input_shape=(self.n_steps_in, x_train.shape[2]))) # return_sequences muss True sein für die erste LSTM-Schicht, sonst bekommt zweiter LSTM-Schicht 2D-Input und das Modell bricht
+        model.add(
+            LSTM(
+                units=self.unit,
+                activation=self.activation,
+                return_sequences=True,
+                input_shape=(self.n_steps_in, x_train.shape[2]),
+            )
+        )  # return_sequences muss True sein für die erste LSTM-Schicht, sonst bekommt zweiter LSTM-Schicht 2D-Input und das Model bricht
         model.add(LSTM(units=self.unit, activation=self.activation))
-        model.add(Dense(self.n_steps_out)) # output layer
+        model.add(Dense(self.n_steps_out))  # output layer
         model.compile(optimizer=self.optimizer, loss=self.loss)
         # define early stopping callback
         early_stopping = EarlyStopping(
@@ -100,15 +128,27 @@ class BaseLstmForecastingWorkflow(ABC):
             patience=self.early_stopping_patience,
             min_delta=self.early_stopping_min_delta,
             restore_best_weights=self.early_stopping_restore_best_weights,
-            verbose=self.early_stopping_verbose
+            verbose=self.early_stopping_verbose,
         )
         # fit and save model
-        model.fit(x_train, y_train, epochs=self.epochs, verbose=self.verbose, validation_data=(x_val, y_val), callbacks=[early_stopping], shuffle=self.shuffle)
+        model.fit(
+            x_train,
+            y_train,
+            epochs=self.epochs,
+            verbose=self.verbose,
+            validation_data=(x_val, y_val),
+            callbacks=[early_stopping],
+            shuffle=self.shuffle,
+        )
         model.save(self.model_path / f"{self.experiment_name}_model.keras")
         # prediction
-        y_pred = model.predict(x_test, verbose=self.verbose) # das LSTM nutzt die 168 h in x_test um die nächsten 24 h in y_pred vorherzusagen
+        y_pred = model.predict(
+            x_test, verbose=self.verbose
+        )  # das LSTM nutzt die 168 h in x_test um die nächsten 24 h in y_pred vorherzusagen
         # naive baseline prediction
-        y_naive = x_test[:, -self.n_steps_out:, 0] # Naive baseline: use the last n_steps_out values from the input sequence as the prediction
+        y_naive = x_test[
+            :, -self.n_steps_out :, 0
+        ]  # Naive baseline: use the last n_steps_out values from the input sequence as the prediction
         # inverse scale einfach alles lol
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
@@ -126,7 +166,7 @@ class BaseLstmForecastingWorkflow(ABC):
         Returns:
             dict: Evaluation metrics.
         """
-        result = f'Naive Baseline: {evaluate_prediction(y_test, y_naive)} \n Current Model: {evaluate_prediction(y_test, y_pred)}'
+        result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \n Current Model: {evaluate_prediction(y_test, y_pred)}"
         with open(self.results_path / f"{self.experiment_name}_results.txt", "w") as f:
             f.write(result)
 
@@ -139,14 +179,27 @@ class BaseLstmForecastingWorkflow(ABC):
             y_test (array-like): Test target values.
             y_pred (array-like): Predicted values.
         """
-        plot_parity_graph(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png")
-        plot_predicted_vs_expected(y_test, y_pred, plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png")
+        plot_parity_graph(
+            y_test,
+            y_pred,
+            plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png",
+        )
+        plot_predicted_vs_expected(
+            y_test,
+            y_pred,
+            plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png",
+        )
+
 
 @dataclass
 class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Univariate LSTM forecasting workflow."""
+
     experiment_name: str = "univariate"
-    def _prepare_feature_cols( self, target_col: str, feature_cols: list[str] | None = None) -> list[str]:
+
+    def _prepare_feature_cols(
+        self, target_col: str, feature_cols: list[str] | None = None
+    ) -> list[str]:
         """Prepare feature columns for univariate workflow.
 
         Args:
@@ -161,11 +214,15 @@ class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
         if feature_cols is not None:
             raise ValueError(f"Univariate workflow only accepts ['{target_col}'].")
         return [target_col]
-    
+
+
 @dataclass
 class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
-    def _prepare_feature_cols(self, target_col: str, feature_cols: list[str]) -> list[str]:
+
+    def _prepare_feature_cols(
+        self, target_col: str, feature_cols: list[str]
+    ) -> list[str]:
         """Prepare feature columns for multivariate workflow.
 
         Args:
@@ -176,9 +233,13 @@ class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
             list[str]: List of feature columns including the target column.
         """
         if not feature_cols or len(feature_cols) < 2:
-            raise ValueError("Multivariate workflow requires at least 2 feature columns.")
+            raise ValueError(
+                "Multivariate workflow requires at least 2 feature columns."
+            )
         if target_col not in feature_cols:
-            raise ValueError(f"Target column '{target_col}' must be included in feature columns.")
+            raise ValueError(
+                f"Target column '{target_col}' must be included in feature columns."
+            )
         return feature_cols
 
     @classmethod
@@ -198,4 +259,3 @@ class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
         """Create a multivariate workflow instance for four cities' mean."""
         kwargs["experiment_name"] = "multivariate_four_cities"
         return cls(**kwargs)
-

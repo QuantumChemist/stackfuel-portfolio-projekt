@@ -16,17 +16,16 @@ Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeins
 
 Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und Vorhersage der deutschen Netzlast:
 
-* **Stromverbrauchsdaten (Netzlast):**  
-  Quelle: [Bundesnetzagentur | SMARD.de](https://smard.de)  
-  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)  
+* **Stromverbrauchsdaten (Netzlast):**
+  Quelle: [Bundesnetzagentur | SMARD.de](https://smard.de)
+  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
   *Hinweis: Die Rohdaten wurden zeitlich bereinigt (Zeitumstellungen geglättet) und mit meteorologischen Daten verknüpft.*
 
-* **Historische Wetterdaten & Wetterprognosen:**  
-  Quelle: [Open-Meteo.com](https://open-meteo.com)  
+* **Historische Wetterdaten & Wetterprognosen:**
+  Quelle: [Open-Meteo.com](https://open-meteo.com)
   Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
 
 
 ## ToDos:
 - EDA mit expliziter Solar- und Windenergieeinspeisung wiederholen
-- pre-commit hook aufsetzen
 - unit tests schreiben
