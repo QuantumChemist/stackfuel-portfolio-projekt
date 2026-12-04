@@ -27,6 +27,6 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 
 ## ToDos:
-- schauen ob es auf smard.de noch einen Weg gibt, den Datensatz mit expliziter Solar- und Windenergieeinspeisung zu generieren
+- EDA mit expliziter Solar- und Windenergieeinspeisung wiederholen
 - pre-commit hook ausetzen
 - unit tests schreiben
