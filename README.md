@@ -1,4 +1,4 @@
-[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/QuantumChemist/stackfuel-portfolio-projekt/main.svg)](https://results.pre-commit.ci/latest/github/QuantumChemist/stackfuel-portfolio-projekt/main)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/QuantumChemist/stackfuel-portfolio-projekt/main.svg)](https://results.pre-commit.ci/latest/github/QuantumChemist/stackfuel-portfolio-projekt/main) [![Tests](https://github.com/QuantumChemist/stackfuel-portfolio-projekt/actions/workflows/unit_tests.yml/badge.svg)](https://github.com/QuantumChemist/stackfuel-portfolio-projekt/actions/workflows/unit_tests.yml)
 
 # StackFuel Portfolio Projekt
 
