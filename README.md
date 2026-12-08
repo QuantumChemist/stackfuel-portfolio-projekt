@@ -1,3 +1,5 @@
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/QuantumChemist/stackfuel-portfolio-projekt/main.svg)](https://results.pre-commit.ci/latest/github/QuantumChemist/stackfuel-portfolio-projekt/main)
+
 # StackFuel Portfolio Projekt
 
 Idee: Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den EInkauf am Strommarkt zu optimieren.
