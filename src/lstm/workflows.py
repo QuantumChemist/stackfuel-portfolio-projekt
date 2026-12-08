@@ -192,7 +192,7 @@ class BaseLstmForecastingWorkflow(ABC):
 
 
 @dataclass
-class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
+class UnivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Univariate LSTM forecasting workflow."""
 
     experiment_name: str = "univariate"
@@ -217,7 +217,7 @@ class UnivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
 
 
 @dataclass
-class MultivariantLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
+class MultivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
 
     def _prepare_feature_cols(
