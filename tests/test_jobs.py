@@ -2,6 +2,7 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import pytest
 
 from lstm.jobs import (
@@ -92,5 +93,7 @@ def test_plot_predicted_vs_expected(monkeypatch):
     y_test = np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32)
     y_pred = np.array([[1.1, 1.9], [2.8, 4.2]], dtype=np.float32)
     monkeypatch.setattr("matplotlib.pyplot.show", lambda *args, **kwargs: None)
-    plot_predicted_vs_expected(y_test, y_pred, start_idx=0, n_days=1)
+    n_steps_in = 3
+    test_index = pd.date_range("2024-01-01", periods=n_steps_in + len(y_test), freq="h")
+    plot_predicted_vs_expected(y_test, y_pred, test_index=test_index, start_idx=0, n_days=1, n_steps_in=n_steps_in)
     plt.close()  # aktuelles Figure schließen
