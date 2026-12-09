@@ -245,17 +245,17 @@ class MultivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     @classmethod
     def no_weather(cls, **kwargs):
         """Create a multivariate workflow instance without weather features."""
-        kwargs["experiment_name"] = "multivariate_no_weather"
+        kwargs.setdefault("experiment_name", "multivariate_no_weather")
         return cls(**kwargs)
 
     @classmethod
     def frankfurt(cls, **kwargs):
         """Create a multivariate workflow instance for Frankfurt am Main."""
-        kwargs["experiment_name"] = "multivariate_frankfurt_am_main"
+        kwargs.setdefault("experiment_name", "multivariate_frankfurt_am_main")
         return cls(**kwargs)
 
     @classmethod
     def four_cities(cls, **kwargs):
         """Create a multivariate workflow instance for four cities' mean."""
-        kwargs["experiment_name"] = "multivariate_four_cities"
+        kwargs.setdefault("experiment_name", "multivariate_four_cities")
         return cls(**kwargs)
