@@ -49,5 +49,5 @@ repos:
   - id: codespell
     exclude: ^.deprecated/
     stages: [pre-commit, commit-msg]
-    args: [--ignore-words-list, 'titel,statics,ba,nd,te,atomate,Tage,MAPE,mape,RMSE,rmse,alle']
+    args: [--ignore-words-list, 'titel,statics,ba,nd,te,atomate,Tage,MAPE,mape,RMSE,rmse,alle,oder,und']
     types_or: [python, rst, markdown]

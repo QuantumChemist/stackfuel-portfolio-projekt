@@ -12,8 +12,6 @@ Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeins
 3. Multivariantes LSTM (Wetter: nur Frankfurt)
 4. Multivariantes LSTM (Wetter: 4-Städte-Schnitt)
 
-- Unittests zur Überprüfung der Implementation
-
 ## Datenquellen & Lizenzen
 
 Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und Vorhersage der deutschen Netzlast:
@@ -29,4 +27,5 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 
 ## ToDos:
-- unit tests schreiben
+- Frage überlegen (aber zu viel fürs Projekt): wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
+- meteo Daten weiter verwenden oder DWD nutzen?
