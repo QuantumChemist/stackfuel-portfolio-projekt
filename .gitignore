@@ -1,5 +1,5 @@
 .python-version
-uv.lock
+#uv.lock
 .venv
 __pycache__
 .env
