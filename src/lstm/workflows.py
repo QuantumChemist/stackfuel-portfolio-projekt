@@ -58,7 +58,7 @@ class BaseLstmForecastingWorkflow(ABC):
     early_stopping_verbose: int = 1
 
     @abstractmethod
-    def _prepare_feature_cols(
+    def _prepare_feature_cols(  # was gegen die Template-Methode spricht: https://puredanger.github.io/tech.puredanger.com/2007/07/03/pattern-hate-template/ (in meinem Fall mit flachen Hierachien nicht so relevant)
         self, target_col: str, feature_cols: list[str] | None = None
     ) -> list[str]:
         """Resolve and validate feature columns in subclasses."""
