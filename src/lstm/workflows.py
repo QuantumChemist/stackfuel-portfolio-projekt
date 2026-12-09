@@ -221,13 +221,13 @@ class MultivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
 
     def _prepare_feature_cols(
-        self, target_col: str, feature_cols: list[str]
+        self, target_col: str, feature_cols: list[str] | None = None
     ) -> list[str]:
         """Prepare feature columns for multivariate workflow.
 
         Args:
             target_col (str): Name of the target column.
-            feature_cols (list[str]): List of feature columns.
+            feature_cols (list[str] | None): List of feature columns.
 
         Returns:
             list[str]: List of feature columns including the target column.
