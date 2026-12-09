@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 from keras.callbacks import EarlyStopping
-from keras.layers import LSTM, Dense
+from keras.layers import LSTM, Dense, Input
 from keras.models import Sequential
 
 from lstm.jobs import (
@@ -111,11 +111,13 @@ class BaseLstmForecastingWorkflow(ABC):
         # define model > mehrere Layer
         model = Sequential()
         model.add(
+            Input(shape=(self.n_steps_in, x_train.shape[2]))
+        )  # Keras 3 Input syntax
+        model.add(
             LSTM(
                 units=self.unit,
                 activation=self.activation,
                 return_sequences=True,
-                input_shape=(self.n_steps_in, x_train.shape[2]),
             )
         )  # return_sequences muss True sein für die erste LSTM-Schicht, sonst bekommt zweiter LSTM-Schicht 2D-Input und das Model bricht
         model.add(LSTM(units=self.unit, activation=self.activation))
