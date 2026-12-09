@@ -12,42 +12,91 @@ from lstm.workflows import (
 @pytest.fixture
 def workflow_params():
     return {
-        "target_col": "y",
-        "feature_cols": ["y", "x1", "x2"],
-        "n_steps_in": 168,
+        "data_file_path": "tests/test_data.csv",
+        "model_directory_path": "tests/test_models",
+        "results_directory_path": "tests/test_results",
+        "experiment_name": "test_experiment",
+        "n_steps_in": 76, # mit 60:20:20 komme ich bei 500 Gesamtdaten auf 300:100:100, daher 76 + 24
         "n_steps_out": 24,
-        "unit": 50,
-        "activation": "relu",
-        "optimizer": "adam",
-        "loss": "mse",
-        "epochs": 10,
-        "verbose": 0,
-        "shuffle": True,
-        "early_stopping_monitor": "val_loss",
-        "early_stopping_mode": "min",
-        "early_stopping_patience": 5,
-        "early_stopping_min_delta": 0.001,
-        "early_stopping_restore_best_weights": True,
-        "early_stopping_verbose": 1,
-        "model_path": "models",
-        "results_path": "results",
-        "experiment_name": "test_experiment"
     }
 
 def test_univariate_workflow(workflow_params):
     workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
     assert workflow.experiment_name == "test_experiment"
-    assert workflow.n_steps_in == 168
+    assert workflow.n_steps_in == 76
     assert workflow.n_steps_out == 24
+
+def test_univariate_workflow_run(workflow_params):
+    workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
+    workflow.run(target_col="load_(MWh)")
+    assert workflow.run(target_col="load_(MWh)") is not None
+
+def test_univariate_aborts_with_feature_cols(workflow_params):
+    workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
+    with pytest.raises(ValueError):
+        workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)"])
+
+def test_univariate_workflow_evaluate(workflow_params):
+    workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
+    y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    result = workflow.evaluate(y_test, y_pred, y_naive)
+    assert result is not None  
+
+def test_univariate_workflow_plot(workflow_params):
+    workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
+    y_test, y_pred, _, _, _ = workflow.run(target_col="load_(MWh)")
+    workflow.plot(y_test, y_pred)
+    assert True  # If no exception is raised, the plot function works as expected
 
 def test_multivariate_workflow(workflow_params):
     workflow = MultivariateLstmForecastingWorkflow(**workflow_params)
     assert workflow.experiment_name == "test_experiment"
-    assert workflow.n_steps_in == 168
+    assert workflow.n_steps_in == 76
     assert workflow.n_steps_out == 24 
 
-def test_base_workflow(workflow_params):
-    workflow = BaseLstmForecastingWorkflow(**workflow_params)
-    assert workflow.experiment_name == "test_experiment"
-    assert workflow.n_steps_in == 168
-    assert workflow.n_steps_out == 24
+def test_multivariate_workflow_run(workflow_params):
+    workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"experiment_name": "test_multi_experiment"}))
+    workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
+    assert workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"]) is not None
+
+def test_multivariate_aborts_without_feature_cols(workflow_params):
+    workflow = MultivariateLstmForecastingWorkflow(**workflow_params)
+    with pytest.raises(ValueError):
+        workflow.run(target_col="load_(MWh)")
+
+def test_multivariate_workflow_evaluate(workflow_params):
+    workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"experiment_name": "test_multi_experiment"}))
+    y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
+    result = workflow.evaluate(y_test, y_pred, y_naive)
+    assert result is not None  
+
+def test_multivariate_workflow_plot(workflow_params):
+    workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"experiment_name": "test_multi_experiment"}))
+    y_test, y_pred, _, _, _ = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
+    workflow.plot(y_test, y_pred)
+    assert True  # If no exception is raised, the plot function works as expected
+
+def test_multivariate_prepare_feature_cols_merges_required_and_provided(workflow_params):
+    workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"required_feature_cols": ["load_(MWh)"]}))
+    feature_cols = workflow._prepare_feature_cols(target_col="load_(MWh)", feature_cols=["solar_(MWh)"])
+    assert set(feature_cols) == {"load_(MWh)", "solar_(MWh)"}
+
+def test_multivariate_workflow_frankfurt(workflow_params):
+    params = {key: value for key, value in workflow_params.items() if key != "experiment_name"}
+    workflow = MultivariateLstmForecastingWorkflow.frankfurt(**(params))
+    assert workflow.required_feature_cols == ["load_(MWh)", "solar_(MWh)", "wind_(MWh)", "temp_fam_2m_(°C)", "solar_fam_(rad)", "wind_fam_(km/h)"]
+    y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    result = workflow.evaluate(y_test, y_pred, y_naive)
+    assert result is not None
+
+def test_multivariate_workflow_four_cities(workflow_params):
+    params = {key: value for key, value in workflow_params.items() if key != "experiment_name"}
+    workflow = MultivariateLstmForecastingWorkflow.four_cities(**(params))
+    assert workflow.required_feature_cols == ["load_(MWh)", "solar_(MWh)", "wind_(MWh)", "temp_4cities_2m_(°C)", "solar_4cities_(rad)", "wind_4cities_(km/h)"]
+    y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    result = workflow.evaluate(y_test, y_pred, y_naive)
+    assert result is not None
+
+def test_base_workflow_prepare_feature_cols_type_error(workflow_params):
+    with pytest.raises(TypeError):
+        BaseLstmForecastingWorkflow(**workflow_params)

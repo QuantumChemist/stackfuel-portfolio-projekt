@@ -1,7 +1,7 @@
 """LSTM workflows for energy forecasting."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -36,9 +36,9 @@ from lstm.jobs import (
 class BaseLstmForecastingWorkflow(ABC):
     """Base class for LSTM forecasting workflows."""
 
-    data_file_path: Path
-    model_directory_path: Path
-    results_directory_path: Path
+    data_file_path: Path | str
+    model_directory_path: Path | str
+    results_directory_path: Path | str
     experiment_name: str = "base"
     unit: int = 100
     activation: str = "tanh"  # 'relu'
@@ -56,6 +56,11 @@ class BaseLstmForecastingWorkflow(ABC):
     early_stopping_min_delta: float = 1e-4
     early_stopping_restore_best_weights: bool = True
     early_stopping_verbose: int = 1
+
+    def __post_init__(self):
+        self.data_file_path = Path(self.data_file_path)
+        self.model_directory_path = Path(self.model_directory_path)
+        self.results_directory_path = Path(self.results_directory_path)
 
     @abstractmethod
     def _prepare_feature_cols(  # was gegen die Template-Methode spricht: https://puredanger.github.io/tech.puredanger.com/2007/07/03/pattern-hate-template/ (in meinem Fall mit flachen Hierachien nicht so relevant)
@@ -108,6 +113,8 @@ class BaseLstmForecastingWorkflow(ABC):
         x_test, y_test = split_sequence(
             test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
         )
+        # save start date of the test set
+        self.test_index = test.index
         # define model > mehrere Layer
         model = Sequential()
         model.add(
@@ -168,7 +175,7 @@ class BaseLstmForecastingWorkflow(ABC):
         Returns:
             dict: Evaluation metrics.
         """
-        result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \n Current Model: {evaluate_prediction(y_test, y_pred)}"
+        result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \nCurrent Model: {evaluate_prediction(y_test, y_pred)}"
         with open(
             self.results_directory_path / f"{self.experiment_name}_results.txt", "w"
         ) as f:
@@ -191,6 +198,8 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_predicted_vs_expected(
             y_test,
             y_pred,
+            test_index=self.test_index,
+            n_steps_in=self.n_steps_in,
             plot_path=f"{self.results_directory_path}/{self.experiment_name}_predicted_vs_expected.png",
         )
 
@@ -224,6 +233,8 @@ class UnivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
 class MultivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
     """Multivariate LSTM forecasting workflow."""
 
+    required_feature_cols: list[str] = field(default_factory=list)
+
     def _prepare_feature_cols(
         self, target_col: str, feature_cols: list[str] | None = None
     ) -> list[str]:
@@ -236,30 +247,60 @@ class MultivariateLstmForecastingWorkflow(BaseLstmForecastingWorkflow):
         Returns:
             list[str]: List of feature columns including the target column.
         """
-        if not feature_cols or len(feature_cols) < 2:
+        feature_cols_merged = list(self.required_feature_cols)
+        feature_cols_merged += [
+            col for col in (feature_cols or []) if col not in feature_cols_merged
+        ]
+
+        if not feature_cols_merged or len(feature_cols_merged) < 2:
             raise ValueError(
                 "Multivariate workflow requires at least 2 feature columns."
             )
-        if target_col not in feature_cols:
+        if target_col not in feature_cols_merged:
             raise ValueError(
                 f"Target column '{target_col}' must be included in feature columns."
             )
-        return feature_cols
+        return feature_cols_merged
 
     @classmethod
     def no_weather(cls, **kwargs):
         """Create a multivariate workflow instance without weather features."""
         kwargs.setdefault("experiment_name", "multivariate_no_weather")
+        kwargs.setdefault(
+            "required_feature_cols", ["load_(MWh)", "solar_(MWh)", "wind_(MWh)"]
+        )
         return cls(**kwargs)
 
     @classmethod
     def frankfurt(cls, **kwargs):
         """Create a multivariate workflow instance for Frankfurt am Main."""
         kwargs.setdefault("experiment_name", "multivariate_frankfurt_am_main")
+        kwargs.setdefault(
+            "required_feature_cols",
+            [
+                "load_(MWh)",
+                "solar_(MWh)",
+                "wind_(MWh)",
+                "temp_fam_2m_(°C)",
+                "solar_fam_(rad)",
+                "wind_fam_(km/h)",
+            ],
+        )
         return cls(**kwargs)
 
     @classmethod
     def four_cities(cls, **kwargs):
         """Create a multivariate workflow instance for four cities' mean."""
         kwargs.setdefault("experiment_name", "multivariate_four_cities")
+        kwargs.setdefault(
+            "required_feature_cols",
+            [
+                "load_(MWh)",
+                "solar_(MWh)",
+                "wind_(MWh)",
+                "temp_4cities_2m_(°C)",
+                "solar_4cities_(rad)",
+                "wind_4cities_(km/h)",
+            ],
+        )
         return cls(**kwargs)

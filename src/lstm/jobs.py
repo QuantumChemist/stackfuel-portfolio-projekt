@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import MultipleLocator
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.preprocessing import StandardScaler
 
@@ -26,7 +27,9 @@ def split_sequence(
     Code ispired from: # https://machinelearningmastery.com/how-to-develop-lstm-models-for-time-series-forecasting/
     """
     if len(sequence) < n_steps_in + n_steps_out:
-        raise ValueError("Sequence is too short for the given input and output steps.")
+        raise ValueError(
+            f"Sequence {len(sequence)} is too short for the given input {n_steps_in} and output steps {n_steps_out}."
+        )
     if sequence.ndim == 1:
         sequence = sequence.reshape((len(sequence), 1))
 
@@ -211,9 +214,11 @@ def plot_parity_graph(
 def plot_predicted_vs_expected(
     y_test: np.ndarray,
     y_pred: np.ndarray,
+    test_index: pd.Index,
     start_idx: int = 0,
     n_days: int = 7,
-    title: str = "24h-Rollierende Prognose vs. Tatsächliche Netzlast",
+    n_steps_in: int = 168,  # default value for input window size
+    title: str = "24h-Prognose vs. Tatsächliche Netzlast",
     plot_path: Path | str | None = None,
 ) -> None:
     """Plot non-overlapping multi-day forecast windows against actual values."""
@@ -226,12 +231,16 @@ def plot_predicted_vs_expected(
     true_series = np.concatenate([y_test[i] for i in indices])
     pred_series = np.concatenate([y_pred[i] for i in indices])
 
+    start = test_index[n_steps_in + start_idx]
+
     plt.figure(figsize=(12, 4))
     plt.plot(true_series, label="Tatsächlich (SMARD)", linewidth=2)
     plt.plot(pred_series, label="Prognose (LSTM)", linestyle="--", linewidth=2)
     plt.xlabel("Vorhersage-Stunden")
     plt.ylabel("Netzlast [MWh]")
-    plt.title(title)
+    plt.gca().xaxis.set_major_locator(MultipleLocator(6))
+    plt.xlim(0, len(true_series) - 1)
+    plt.title(title + f" für den {start:%d.%m.%Y}")
     plt.legend()
     plt.tight_layout()
     if plot_path:
