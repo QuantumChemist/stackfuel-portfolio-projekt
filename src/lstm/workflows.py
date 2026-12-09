@@ -36,9 +36,9 @@ from lstm.jobs import (
 class BaseLstmForecastingWorkflow(ABC):
     """Base class for LSTM forecasting workflows."""
 
-    data_path: Path
-    model_path: Path
-    results_path: Path
+    data_file_path: Path
+    model_directory_path: Path
+    results_directory_path: Path
     experiment_name: str = "base"
     unit: int = 100
     activation: str = "tanh"  # 'relu'
@@ -84,12 +84,12 @@ class BaseLstmForecastingWorkflow(ABC):
         np.random.seed(self.seed)
 
         # Create output directories
-        self.model_path.mkdir(parents=True, exist_ok=True)
-        self.results_path.mkdir(parents=True, exist_ok=True)
+        self.model_directory_path.mkdir(parents=True, exist_ok=True)
+        self.results_directory_path.mkdir(parents=True, exist_ok=True)
 
         # define input sequence
         df = load_data(
-            self.data_path,
+            self.data_file_path,
             feature_cols=feature_cols,
             target_col=target_col,
             index_col=index_col,
@@ -142,7 +142,7 @@ class BaseLstmForecastingWorkflow(ABC):
             callbacks=[early_stopping],
             shuffle=self.shuffle,
         )
-        model.save(self.model_path / f"{self.experiment_name}_model.keras")
+        model.save(self.model_directory_path / f"{self.experiment_name}_model.keras")
         # prediction
         y_pred = model.predict(
             x_test, verbose=self.verbose
@@ -169,7 +169,9 @@ class BaseLstmForecastingWorkflow(ABC):
             dict: Evaluation metrics.
         """
         result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \n Current Model: {evaluate_prediction(y_test, y_pred)}"
-        with open(self.results_path / f"{self.experiment_name}_results.txt", "w") as f:
+        with open(
+            self.results_directory_path / f"{self.experiment_name}_results.txt", "w"
+        ) as f:
             f.write(result)
 
         return result
@@ -184,12 +186,12 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_parity_graph(
             y_test,
             y_pred,
-            plot_path=f"{self.results_path}/{self.experiment_name}_parity_plot.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}_parity_plot.png",
         )
         plot_predicted_vs_expected(
             y_test,
             y_pred,
-            plot_path=f"{self.results_path}/{self.experiment_name}_predicted_vs_expected.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}_predicted_vs_expected.png",
         )
 
 
