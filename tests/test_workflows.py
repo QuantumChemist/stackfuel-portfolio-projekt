@@ -34,8 +34,8 @@ def test_univariate_workflow_run(workflow_params):
 
 def test_univariate_workflow_run_from_model(workflow_params):
     workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
-    x_test, y_test, y_pred_1, _, model, feature_scaler = workflow.run(target_col="load_(MWh)")
-    _, _, y_pred_2, _, _, _ = workflow.run_from_model(x_test=x_test, y_test=y_test, feature_scaler=feature_scaler)
+    x_test, y_test, y_pred_1, _, model, feature_scaler, test_index = workflow.run(target_col="load_(MWh)")
+    _, _, y_pred_2, _, _, _, _ = workflow.run_from_model(x_test=x_test, y_test=y_test, feature_scaler=feature_scaler, test_index=test_index)
     assert model is not None
     assert feature_scaler is not None
     np.testing.assert_allclose(y_pred_1, y_pred_2, rtol=1e-5)
@@ -47,14 +47,14 @@ def test_univariate_aborts_with_feature_cols(workflow_params):
 
 def test_univariate_workflow_evaluate(workflow_params):
     workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
-    _x_test, y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    _x_test, y_test, y_pred, y_naive, *_ = workflow.run(target_col="load_(MWh)")
     result = workflow.evaluate(y_test, y_pred, y_naive)
     assert result is not None  
 
 def test_univariate_workflow_plot(workflow_params):
     workflow = UnivariateLstmForecastingWorkflow(**workflow_params)
-    _x_test, y_test, y_pred, _, _, _ = workflow.run(target_col="load_(MWh)")
-    workflow.plot(y_test, y_pred)
+    _x_test, y_test, y_pred, _, _, _, test_index = workflow.run(target_col="load_(MWh)")
+    workflow.plot(y_test, y_pred, test_index)
     assert True  # If no exception is raised, the plot function works as expected
 
 def test_multivariate_workflow(workflow_params):
@@ -75,14 +75,14 @@ def test_multivariate_aborts_without_feature_cols(workflow_params):
 
 def test_multivariate_workflow_evaluate(workflow_params):
     workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"experiment_name": "test_multi_experiment"}))
-    _x_test, y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
+    _x_test, y_test, y_pred, y_naive, *_ = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
     result = workflow.evaluate(y_test, y_pred, y_naive)
     assert result is not None  
 
 def test_multivariate_workflow_plot(workflow_params):
     workflow = MultivariateLstmForecastingWorkflow(**(workflow_params | {"experiment_name": "test_multi_experiment"}))
-    _x_test, y_test, y_pred, _, _, _ = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
-    workflow.plot(y_test, y_pred)
+    _x_test, y_test, y_pred, _, _, _, test_index = workflow.run(target_col="load_(MWh)", feature_cols=["load_(MWh)", "solar_(MWh)", "wind_(MWh)"])
+    workflow.plot(y_test, y_pred, test_index)
     assert True  # If no exception is raised, the plot function works as expected
 
 def test_multivariate_prepare_feature_cols_merges_required_and_provided(workflow_params):
@@ -94,7 +94,7 @@ def test_multivariate_workflow_frankfurt(workflow_params):
     params = {key: value for key, value in workflow_params.items() if key != "experiment_name"}
     workflow = MultivariateLstmForecastingWorkflow.frankfurt(**(params))
     assert workflow.required_feature_cols == ["load_(MWh)", "solar_(MWh)", "wind_(MWh)", "temp_fam_2m_(°C)", "solar_fam_(rad)", "wind_fam_(km/h)"]
-    _x_test, y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    _x_test, y_test, y_pred, y_naive, *_ = workflow.run(target_col="load_(MWh)")
     result = workflow.evaluate(y_test, y_pred, y_naive)
     assert result is not None
 
@@ -102,7 +102,7 @@ def test_multivariate_workflow_four_cities(workflow_params):
     params = {key: value for key, value in workflow_params.items() if key != "experiment_name"}
     workflow = MultivariateLstmForecastingWorkflow.four_cities(**(params))
     assert workflow.required_feature_cols == ["load_(MWh)", "solar_(MWh)", "wind_(MWh)", "temp_4cities_2m_(°C)", "solar_4cities_(rad)", "wind_4cities_(km/h)"]
-    _x_test, y_test, y_pred, y_naive, _, _ = workflow.run(target_col="load_(MWh)")
+    _x_test, y_test, y_pred, y_naive, *_ = workflow.run(target_col="load_(MWh)")
     result = workflow.evaluate(y_test, y_pred, y_naive)
     assert result is not None
 
