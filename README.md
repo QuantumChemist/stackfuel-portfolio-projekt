@@ -33,7 +33,7 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 
 ## Grenzen und nächste Schritte:
-- Frage überlegen (aber zu viel fürs Projekt): wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
+- wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
 - Parallelisierung?
 - Finetuning?
