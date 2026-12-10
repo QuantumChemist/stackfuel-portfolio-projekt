@@ -185,11 +185,15 @@ def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
     mape = float(
         np.mean(np.abs(y_test - y_pred) / np.maximum(np.abs(y_test), eps)) * 100
     )  # Nulldivision vermeiden wie in scikit-learn
+    wape = float(
+        np.sum(np.abs(y_test - y_pred)) / np.sum(np.abs(y_test)) * 100
+    )  # Weighted Absolute Percentage Error (WAPE) in percent
 
     return {
         "mae_mwh": round(mae, 1),
         "rmse_mwh": round(rmse, 1),
         "mape_pct": round(mape, 2),
+        "wape_pct": round(wape, 2),
     }
 
 
