@@ -32,8 +32,9 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
   Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
 
 
-## ToDos:
+## Grenzen und nächste Schritte:
 - Frage überlegen (aber zu viel fürs Projekt): wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
 - Parallelisierung?
 - Finetuning?
+- Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24 h Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
