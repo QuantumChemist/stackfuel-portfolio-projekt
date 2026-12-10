@@ -204,6 +204,45 @@ class BaseLstmForecastingWorkflow(ABC):
         y_naive = inverse_scale_target(y_naive, feature_scaler)
         return x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index
 
+    def split_data(
+        self, feature_cols, target_col, index_col
+    ):  # convenient wenn man mit vorhandenem Model arbeitet und seine Daten noch splitten muss
+        """Split the data into training, validation, and test sets, and scale it."""
+        # define input sequence
+        df = load_data(
+            self.data_file_path,
+            feature_cols=feature_cols,
+            target_col=target_col,
+            index_col=index_col,
+        )
+        train, val, test = train_val_test_split(df)
+        train_scaled, val_scaled, test_scaled, feature_scaler = scale_data(
+            train, val, test, target_col=target_col
+        )
+        # split into samples
+        x_train, y_train = split_sequence(
+            train_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
+        x_val, y_val = split_sequence(
+            val_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
+        x_test, y_test = split_sequence(
+            test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
+        )
+        # save start date of the test set
+        test_index = test.index
+
+        return (
+            x_train,
+            y_train,
+            x_val,
+            y_val,
+            x_test,
+            y_test,
+            feature_scaler,
+            test_index,
+        )
+
     def evaluate(self, y_test, y_pred, y_naive, experiment_suffix=""):
         """Evaluate the model's prediction against the true values.
 
