@@ -71,7 +71,7 @@ class BaseLstmForecastingWorkflow(ABC):
 
     def run(
         self,
-        target_col: str = "load_mwh",
+        target_col: str = "load_(MWh)",
         feature_cols: list[str] | None = None,
         index_col: str = "timestamp",
     ):  # x: features, y: target
@@ -79,7 +79,7 @@ class BaseLstmForecastingWorkflow(ABC):
 
         Args:
             feature_cols (list[str]): List of feature column names in the input data.
-            target_col (str): Name of the target column. Defaults to 'load_mwh'.
+            target_col (str): Name of the target column. Defaults to 'load_(MWh)'.
             index_col (str): Name of the index column. Defaults to 'timestamp'.
         """
         feature_cols = self._prepare_feature_cols(target_col, feature_cols)

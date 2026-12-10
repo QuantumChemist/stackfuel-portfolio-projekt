@@ -56,7 +56,7 @@ def load_data(
         Path | str
     ),  # Annahme: Saubere Daten in CSV-Format (ich weiß das kann auch zu Fehlern führen)
     feature_cols: list[str] | None = None,
-    target_col: str = "load_mwh",
+    target_col: str = "load_(MWh)",
     index_col: str = "timestamp",
 ) -> pd.DataFrame:
     """Load time series data from a CSV file.
@@ -64,7 +64,7 @@ def load_data(
     Args:
             file_path (Path | str): Path to the feature CSV file.
             feature_cols (list[str] | None, optional): List of feature column names to load. Defaults to None.
-            target_col (str, optional): Name of the target column. Defaults to "load_mwh".
+            target_col (str, optional): Name of the target column. Defaults to "load_(MWh)".
             index_col (str, optional): Name of the index column. Defaults to "timestamp".
 
     Returns:
@@ -118,7 +118,7 @@ def scale_data(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
     test_df: pd.DataFrame,
-    target_col: str = "load_mwh",
+    target_col: str = "load_(MWh)",
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, StandardScaler]:
     """Scale train, validation, and test sets using StandardScaler.
 
@@ -126,7 +126,7 @@ def scale_data(
             train_df (pd.DataFrame): Training DataFrame.
             val_df (pd.DataFrame): Validation DataFrame.
             test_df (pd.DataFrame): Test DataFrame.
-            target_col (str, optional): Name of the target column. Defaults to "load_mwh".
+            target_col (str, optional): Name of the target column. Defaults to "load_(MWh)".
 
     Returns:
             Scaled train, validation, and test arrays, plus feature_scaler.
