@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import tensorflow as tf
 from keras.callbacks import EarlyStopping
 from keras.layers import LSTM, Dense, Input
@@ -75,7 +76,13 @@ class BaseLstmForecastingWorkflow(ABC):
         feature_cols: list[str] | None = None,
         index_col: str = "timestamp",
     ) -> tuple[
-        np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object
+        np.ndarray,
+        np.ndarray,
+        np.ndarray,
+        np.ndarray,
+        Sequential,
+        object,
+        pd.Index,
     ]:  # x: features, y: target
         """Run the LSTM forecasting workflow.
 
@@ -116,7 +123,7 @@ class BaseLstmForecastingWorkflow(ABC):
             test_scaled, n_steps_in=self.n_steps_in, n_steps_out=self.n_steps_out
         )
         # save start date of the test set
-        self.test_index = test.index
+        test_index = test.index
         # define model > mehrere Layer
         model = Sequential()
         model.add(
@@ -164,31 +171,32 @@ class BaseLstmForecastingWorkflow(ABC):
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
         y_naive = inverse_scale_target(y_naive, feature_scaler)
-        return x_test, y_test, y_pred, y_naive, model, feature_scaler
+        return x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index
 
     def run_from_model(
-        self, x_test, y_test, feature_scaler
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object]:
+        self, x_test, y_test, feature_scaler, test_index
+    ) -> tuple[
+        np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object, pd.Index
+    ]:
         """Run the model from a saved state and make predictions.
 
         Args:
-            x_test (np.ndarray): Test input data.
-            y_test (np.ndarray): Test target data.
+            x_test (np.ndarray): Scaled test input data.
+            y_test (np.ndarray): Test target data, already in original units (as returned by run).
             feature_scaler: Scaler used for feature normalization.
 
         Returns:
-            tuple: (x_test, y_test, y_pred, y_naive, model, feature_scaler)
+            tuple: (x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index)
         """
 
         model = load_model(
             self.model_directory_path / f"{self.experiment_name}_model.keras"
         )
         y_pred = model.predict(x_test, verbose=self.verbose)
-        y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
         y_naive = x_test[:, -self.n_steps_out :, 0]
         y_naive = inverse_scale_target(y_naive, feature_scaler)
-        return x_test, y_test, y_pred, y_naive, model, feature_scaler
+        return x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index
 
     def evaluate(self, y_test, y_pred, y_naive):
         """Evaluate the model's prediction against the true values.
@@ -209,12 +217,13 @@ class BaseLstmForecastingWorkflow(ABC):
 
         return result
 
-    def plot(self, y_test, y_pred):
+    def plot(self, y_test, y_pred, test_index):
         """Plot the predicted values against the true values.
 
         Args:
             y_test (array-like): Test target values.
             y_pred (array-like): Predicted values.
+            test_index (pd.Index): Index of the start date test data.
         """
         plot_parity_graph(
             y_test,
@@ -224,7 +233,7 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_predicted_vs_expected(
             y_test,
             y_pred,
-            test_index=self.test_index,
+            test_index=test_index,
             n_steps_in=self.n_steps_in,
             plot_path=f"{self.results_directory_path}/{self.experiment_name}_predicted_vs_expected.png",
         )

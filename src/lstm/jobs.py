@@ -223,7 +223,7 @@ def plot_predicted_vs_expected(
     """Plot non-overlapping day-ahead forecast windows against actual values."""
     n_steps_out = y_test.shape[1]
     if start_idx is None:
-        start_idx = max(0, len(y_test) - n_steps_out)
+        start_idx = len(y_test) - 1
 
     end_idx = min(start_idx + n_steps_out, len(y_test))
     indices = range(start_idx, end_idx, n_steps_out)
