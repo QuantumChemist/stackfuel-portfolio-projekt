@@ -198,7 +198,7 @@ class BaseLstmForecastingWorkflow(ABC):
         y_naive = inverse_scale_target(y_naive, feature_scaler)
         return x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index
 
-    def evaluate(self, y_test, y_pred, y_naive):
+    def evaluate(self, y_test, y_pred, y_naive, experiment_suffix=""):
         """Evaluate the model's prediction against the true values.
 
         Args:
@@ -211,7 +211,9 @@ class BaseLstmForecastingWorkflow(ABC):
         """
         result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \nCurrent Model: {evaluate_prediction(y_test, y_pred)}"
         with open(
-            self.results_directory_path / f"{self.experiment_name}_results.txt", "w"
+            self.results_directory_path
+            / f"{self.experiment_name}_{experiment_suffix}_results.txt",
+            "w",
         ) as f:
             f.write(result)
 
