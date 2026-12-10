@@ -216,18 +216,17 @@ def plot_predicted_vs_expected(
     y_pred: np.ndarray,
     test_index: pd.Index,
     start_idx: int | None = None,
-    n_days: int = 7,
     n_steps_in: int = 168,  # default value for input window size
     title: str = "24h-Prognose vs. Tatsächliche Netzlast",
     plot_path: Path | str | None = None,
 ) -> None:
-    """Plot non-overlapping multi-day forecast windows against actual values."""
+    """Plot non-overlapping day-ahead forecast windows against actual values."""
     n_steps_out = y_test.shape[1]
     if start_idx is None:
-        start_idx = max(0, len(y_test) - n_days * n_steps_out)
+        start_idx = max(0, len(y_test) - n_steps_out)
 
     # Schrittweite = n_steps_out (24h), damit aufeinanderfolgende Tage nahtlos anschließen
-    end_idx = min(start_idx + n_days * n_steps_out, len(y_test))
+    end_idx = min(start_idx + n_steps_out, len(y_test))
     indices = range(start_idx, end_idx, n_steps_out)
 
     true_series = np.concatenate([y_test[i] for i in indices])
