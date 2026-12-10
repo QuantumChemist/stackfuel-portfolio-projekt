@@ -235,7 +235,7 @@ class BaseLstmForecastingWorkflow(ABC):
             y_pred,
             test_index=test_index,
             n_steps_in=self.n_steps_in,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_predicted_vs_expected.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}_{experiment_suffix}_predicted_vs_expected.png",
         )
 
 
