@@ -75,6 +75,7 @@ class BaseLstmForecastingWorkflow(ABC):
         target_col: str = "load_(MWh)",
         feature_cols: list[str] | None = None,
         index_col: str = "timestamp",
+        experiment_suffix: str = "",
     ) -> tuple[
         np.ndarray,
         np.ndarray,
@@ -158,7 +159,10 @@ class BaseLstmForecastingWorkflow(ABC):
             callbacks=[early_stopping],
             shuffle=self.shuffle,
         )
-        model.save(self.model_directory_path / f"{self.experiment_name}_model.keras")
+        model.save(
+            self.model_directory_path
+            / f"{self.experiment_name}{experiment_suffix}_model.keras"
+        )
         # prediction
         y_pred = model.predict(
             x_test, verbose=self.verbose
@@ -174,7 +178,7 @@ class BaseLstmForecastingWorkflow(ABC):
         return x_test, y_test, y_pred, y_naive, model, feature_scaler, test_index
 
     def run_from_model(
-        self, x_test, y_test, feature_scaler, test_index
+        self, x_test, y_test, feature_scaler, test_index, experiment_suffix=""
     ) -> tuple[
         np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object, pd.Index
     ]:
@@ -183,6 +187,7 @@ class BaseLstmForecastingWorkflow(ABC):
         Args:
             x_test (np.ndarray): Scaled test input data.
             y_test (np.ndarray): Test target data, already in original units (as returned by run).
+            experiment_suffix: Suffix for the experiment, used to load the correct model.
             feature_scaler: Scaler used for feature normalization.
 
         Returns:
@@ -190,7 +195,8 @@ class BaseLstmForecastingWorkflow(ABC):
         """
 
         model = load_model(
-            self.model_directory_path / f"{self.experiment_name}_model.keras"
+            self.model_directory_path
+            / f"{self.experiment_name}{experiment_suffix}_model.keras"
         )
         y_pred = model.predict(x_test, verbose=self.verbose)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
@@ -212,7 +218,7 @@ class BaseLstmForecastingWorkflow(ABC):
         result = f"Naive Baseline: {evaluate_prediction(y_test, y_naive)} \nCurrent Model: {evaluate_prediction(y_test, y_pred)}"
         with open(
             self.results_directory_path
-            / f"{self.experiment_name}_{experiment_suffix}_results.txt",
+            / f"{self.experiment_name}{experiment_suffix}_results.txt",
             "w",
         ) as f:
             f.write(result)
@@ -230,14 +236,14 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_parity_graph(
             y_test,
             y_pred,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}_{experiment_suffix}_parity_plot.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_parity_plot.png",
         )
         plot_predicted_vs_expected(
             y_test,
             y_pred,
             test_index=test_index,
             n_steps_in=self.n_steps_in,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}_{experiment_suffix}_predicted_vs_expected.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_predicted_vs_expected.png",
         )
 
 
