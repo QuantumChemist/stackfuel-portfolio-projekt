@@ -1,2 +1,2 @@
-Naive Baseline: {'mae_mwh': 3880.6, 'rmse_mwh': 5704.7, 'mape_pct': 7.38}
-Current Model: {'mae_mwh': 2116.5, 'rmse_mwh': 2907.3, 'mape_pct': 4.06}
+Naive Baseline: {'mae_mwh': 3880.6, 'rmse_mwh': 5704.7, 'mape_pct': 7.38, 'wape_pct': 7.25}
+Current Model: {'mae_mwh': 2116.5, 'rmse_mwh': 2907.3, 'mape_pct': 4.06, 'wape_pct': 3.95}
