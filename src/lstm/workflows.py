@@ -228,7 +228,7 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_parity_graph(
             y_test,
             y_pred,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_parity_plot.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}_{experiment_suffix}_parity_plot.png",
         )
         plot_predicted_vs_expected(
             y_test,
