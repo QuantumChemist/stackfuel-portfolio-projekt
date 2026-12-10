@@ -8,7 +8,7 @@ import numpy as np
 import tensorflow as tf
 from keras.callbacks import EarlyStopping
 from keras.layers import LSTM, Dense, Input
-from keras.models import Sequential
+from keras.models import Sequential, load_model
 
 from lstm.jobs import (
     evaluate_prediction,
@@ -74,7 +74,9 @@ class BaseLstmForecastingWorkflow(ABC):
         target_col: str = "load_(MWh)",
         feature_cols: list[str] | None = None,
         index_col: str = "timestamp",
-    ):  # x: features, y: target
+    ) -> tuple[
+        np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object
+    ]:  # x: features, y: target
         """Run the LSTM forecasting workflow.
 
         Args:
@@ -162,7 +164,31 @@ class BaseLstmForecastingWorkflow(ABC):
         y_test = inverse_scale_target(y_test, feature_scaler)
         y_pred = inverse_scale_target(y_pred, feature_scaler)
         y_naive = inverse_scale_target(y_naive, feature_scaler)
-        return y_test, y_pred, y_naive, model, feature_scaler
+        return x_test, y_test, y_pred, y_naive, model, feature_scaler
+
+    def run_from_model(
+        self, x_test, y_test, feature_scaler
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, Sequential, object]:
+        """Run the model from a saved state and make predictions.
+
+        Args:
+            x_test (np.ndarray): Test input data.
+            y_test (np.ndarray): Test target data.
+            feature_scaler: Scaler used for feature normalization.
+
+        Returns:
+            tuple: (x_test, y_test, y_pred, y_naive, model, feature_scaler)
+        """
+
+        model = load_model(
+            self.model_directory_path / f"{self.experiment_name}_model.keras"
+        )
+        y_pred = model.predict(x_test, verbose=self.verbose)
+        y_test = inverse_scale_target(y_test, feature_scaler)
+        y_pred = inverse_scale_target(y_pred, feature_scaler)
+        y_naive = x_test[:, -self.n_steps_out :, 0]
+        y_naive = inverse_scale_target(y_naive, feature_scaler)
+        return x_test, y_test, y_pred, y_naive, model, feature_scaler
 
     def evaluate(self, y_test, y_pred, y_naive):
         """Evaluate the model's prediction against the true values.
