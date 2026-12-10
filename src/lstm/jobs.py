@@ -181,7 +181,10 @@ def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
 
     mae = float(mean_absolute_error(y_test, y_pred))
     rmse = float(root_mean_squared_error(y_test, y_pred))
-    mape = float(np.mean(np.abs((y_test - y_pred) / y_test)) * 100)
+    eps = 1e-10  # small constant to avoid division by zero in MAPE calculation
+    mape = float(
+        np.mean(np.abs(y_test - y_pred) / np.maximum(np.abs(y_test), eps)) * 100
+    )  # Nulldivision vermeiden wie in scikit-learn
 
     return {
         "mae_mwh": round(mae, 1),
