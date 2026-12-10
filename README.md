@@ -38,3 +38,4 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Parallelisierung?
 - Finetuning?
 - Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24 h Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
+- Netzlast inkl. Pumpsspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
