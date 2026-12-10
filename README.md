@@ -13,6 +13,11 @@ Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeins
 3. Multivariantes LSTM (Wetter: nur Frankfurt)
 4. Multivariantes LSTM (Wetter: 4-Städte-Schnitt)
 
+Selling Points des Projekts:
+- reproduzierbare Forecasting-Pipeline mit Quality-Gates gebaut
+- Fehlerrisiko durch Tests/CI reduziert
+- End-to-end von Daten bis Modell-Evaluation
+
 ## Datenquellen & Lizenzen
 
 Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und Vorhersage der deutschen Netzlast:
