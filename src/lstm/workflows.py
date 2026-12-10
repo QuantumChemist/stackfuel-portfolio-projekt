@@ -217,7 +217,7 @@ class BaseLstmForecastingWorkflow(ABC):
 
         return result
 
-    def plot(self, y_test, y_pred, test_index):
+    def plot(self, y_test, y_pred, test_index, experiment_suffix=""):
         """Plot the predicted values against the true values.
 
         Args:
@@ -228,14 +228,14 @@ class BaseLstmForecastingWorkflow(ABC):
         plot_parity_graph(
             y_test,
             y_pred,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}_parity_plot.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_parity_plot.png",
         )
         plot_predicted_vs_expected(
             y_test,
             y_pred,
             test_index=test_index,
             n_steps_in=self.n_steps_in,
-            plot_path=f"{self.results_directory_path}/{self.experiment_name}_predicted_vs_expected.png",
+            plot_path=f"{self.results_directory_path}/{self.experiment_name}{experiment_suffix}_predicted_vs_expected.png",
         )
 
 
