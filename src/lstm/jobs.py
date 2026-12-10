@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import MultipleLocator
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.preprocessing import StandardScaler
 
@@ -225,28 +225,32 @@ def plot_predicted_vs_expected(
     if start_idx is None:
         start_idx = max(0, len(y_test) - n_steps_out)
 
-    # Schrittweite = n_steps_out (24h), damit aufeinanderfolgende Tage nahtlos anschließen
     end_idx = min(start_idx + n_steps_out, len(y_test))
     indices = range(start_idx, end_idx, n_steps_out)
 
     true_series = np.concatenate([y_test[i] for i in indices])
     pred_series = np.concatenate([y_pred[i] for i in indices])
 
-    start = test_index[n_steps_in + start_idx]
+    # Echte Zeitstempel der Zielwerte
+    first = n_steps_in + start_idx
+    times = test_index[first : first + len(true_series)]
+    if times.tz is None:
+        x_label = "Zeit"
+    else:
+        x_label = "Zeit (Europe/Berlin)"
+        times = times.tz_convert("Europe/Berlin")  # lokale Zeit statt UTC
 
-    plt.figure(figsize=(12, 4))
-    plt.plot(true_series, label="Tatsächlich (SMARD)", linewidth=2)
-    plt.plot(pred_series, label="Prognose (LSTM)", linestyle="--", linewidth=2)
-    plt.xlabel("Vorhersage-Stunden")
-    plt.ylabel("Netzlast [MWh]")
-    plt.gca().xaxis.set_major_locator(MultipleLocator(6))
-    plt.xlim(0, len(true_series) - 1)
-    plt.title(title + f" für den {start:%d.%m.%Y}")
-    plt.legend()
-    plt.tight_layout()
+    fig, ax = plt.subplots(figsize=(12, 4))
+    ax.plot(times, true_series, label="Tatsächlich (SMARD)", linewidth=2)
+    ax.plot(times, pred_series, label="Prognose (LSTM)", linestyle="--", linewidth=2)
+    ax.set_xlabel(x_label)
+    ax.set_ylabel("Netzlast [MWh]")
+    ax.xaxis.set_major_locator(mdates.HourLocator(interval=3))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m.\n%H:%M"))
+    ax.set_xlim(times[0], times[-1])
+    ax.set_title(f"{title}: {times[0]:%d.%m.%Y %H:%M} – {times[-1]:%d.%m.%Y %H:%M}")
+    ax.legend()
+    fig.tight_layout()
     if plot_path:
-        plt.savefig(plot_path)
+        fig.savefig(plot_path)
     plt.show()
-
-
-# make it so that future steps are predicted as well
