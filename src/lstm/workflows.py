@@ -45,15 +45,15 @@ class BaseLstmForecastingWorkflow(ABC):
     optimizer: str = "adam"
     loss: str = "mse"
     epochs: int = 50
-    verbose: int = 0
+    verbose: int = 1
     n_steps_in: int = 168
     n_steps_out: int = 24
     shuffle: bool = False
     seed: int = 42
     early_stopping_monitor: str = "val_loss"
     early_stopping_mode: str = "min"
-    early_stopping_patience: int = 10
-    early_stopping_min_delta: float = 1e-4
+    early_stopping_patience: int = 5
+    early_stopping_min_delta: float = 5e-4
     early_stopping_restore_best_weights: bool = True
     early_stopping_verbose: int = 1
 
