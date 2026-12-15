@@ -173,7 +173,7 @@ def inverse_scale_target(
     return (
         y_scaled * feature_scaler.scale_[target_col_idx]
         + feature_scaler.mean_[target_col_idx]
-    )  # das inverse weil StandardScaler beim Skalieren Folgendes rechnet: z = (x - mean) / scale
+    )  # das inverse weil StandardScaler beim Skalieren Folgendes rechnet: z = (x - mean) / scale, siehe https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html
 
 
 def evaluate_prediction(y_test: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
