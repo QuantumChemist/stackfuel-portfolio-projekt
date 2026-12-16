@@ -45,3 +45,6 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Automatisierung!!!
 - Solar-/Wind-Anteil Ratio weil Eneuerbare weiter ausgebaut wurden
 - Vergleich mit Strombörse
+
+# Literatur
+- https://bookdown.org/gmli64/do_a_data_science_project_in_10_days/what-is-this-book.html
