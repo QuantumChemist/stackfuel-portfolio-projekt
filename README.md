@@ -43,3 +43,5 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Netzlast inkl. Pumpsspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
 - Automatisierung!!!
+- Solar-/Wind-Anteil Ratio weil Eneuerbare weiter ausgebaut wurden
+- Vergleich mit Strombörse
