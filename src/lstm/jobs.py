@@ -225,6 +225,7 @@ def plot_predicted_vs_expected(
     start_idx: int | None = None,
     n_steps_in: int = 168,  # default value for input window size
     title: str = "24h-Prognose vs. Tatsächliche Netzlast",
+    y_label: str = "Netzlast [MWh]",
     plot_path: Path | str | None = None,
 ) -> None:
     """Plot non-overlapping day-ahead forecast windows against actual values."""
@@ -251,7 +252,7 @@ def plot_predicted_vs_expected(
     ax.plot(times, true_series, label="Tatsächlich (SMARD)", linewidth=2)
     ax.plot(times, pred_series, label="Prognose (LSTM)", linestyle="--", linewidth=2)
     ax.set_xlabel(x_label)
-    ax.set_ylabel("Netzlast [MWh]")
+    ax.set_ylabel(y_label)
     ax.xaxis.set_major_locator(mdates.HourLocator(interval=3))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m.\n%H:%M"))
     ax.set_xlim(times[0], times[-1])
