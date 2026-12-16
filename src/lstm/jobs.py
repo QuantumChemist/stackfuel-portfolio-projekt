@@ -201,6 +201,8 @@ def plot_parity_graph(
     y_test: np.ndarray,
     y_pred: np.ndarray,
     title: str = "Parity Plot: Tatsächliche vs. Prognostizierte Netzlast",
+    x_label: str = "Tatsächliche Netzlast [MWh]",
+    y_label: str = "Prognostizierte Netzlast [MWh]",
     plot_path: Path | str | None = None,
 ) -> None:
     """Plot a parity scatter plot of true vs predicted load values in MWh."""
@@ -209,8 +211,8 @@ def plot_parity_graph(
     plt.scatter(y_test, y_pred, alpha=0.25, s=10)
     min_val, max_val = float(y_test.min()), float(y_test.max())
     plt.plot([min_val, max_val], [min_val, max_val], "r--", linewidth=1.5)
-    plt.xlabel("Tatsächliche Netzlast [MWh]")
-    plt.ylabel("Prognostizierte Netzlast [MWh]")
+    plt.xlabel(x_label)
+    plt.ylabel(y_label)
     plt.title(title)
     plt.tight_layout()
     if plot_path:
