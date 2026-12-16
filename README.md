@@ -6,7 +6,7 @@
 Idee: Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den EInkauf am Strommarkt zu optimieren.
 Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeinspeisung
 
-- E-Commerce/Beratungsaspekte auch einarbeiten
+**Was das Projekt nach den Ergebnissen kann:** Ein LSTM bekommt die letzten 168 h (7 Tage) und sagt die nächsten 24 h in einem Schritt voraus. Für den **Stromverbrauch (Netzlast)** schlägt es die naive Day-Ahead-Baseline („gestern wiederholen“) deutlich. Für die **Windeinspeisung** ist das Modell besser als die Baseline, aber noch ungenau. Für die **Solareinspeisung** schlägt das Modell die Baseline **nicht**. Zusätzlich wurde die **Residuallast** (Verbrauch − Solar − Wind) prognostiziert.
 
 1. Univariantes LSTM
 2. Multivariantes LSTM (ohne Wetterdaten)
@@ -17,6 +17,56 @@ Selling Points des Projekts:
 - reproduzierbare Forecasting-Pipeline mit Quality-Gates gebaut
 - Fehlerrisiko durch Tests/CI reduziert
 - End-to-end von Daten bis Modell-Evaluation
+
+## Ergebnisse
+
+Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt.
+
+| Zielgröße | bestes Modell | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+|---|---|---|---|---|---|---|
+| Stromverbrauch (Netzlast) | `4c_all` | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
+| Windeinspeisung | `wind_4c` | 31,95 % | 51,76 % | 5.182 MWh | 8.397 MWh | +38 % |
+| Residuallast | `nw_res_year` | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
+| Solareinspeisung | `solar_fam` | 25,90 % | 21,38 % | 2.556 MWh | 2.109 MWh | −21 % |
+
+Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE > 0 bedeutet besser als die Baseline.
+
+**Was auffällt**
+- **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter `nw`: WAPE 5,65 %, mit allen Zusatzfeatures `nw_all`: 3,61 %). Das Wetter bringt zusätzlich kaum etwas (`nw_all` 3,61 %, `fam_all` 3,58 %, `4c_all` 3,53 %).
+- **Wind:** Alle Wind-Modelle sind etwa 35–38 % besser als die Baseline. Der Fehler bleibt mit WAPE von rund 32 % aber hoch.
+- **Solar:** Der Tagesgang ist so regelmäßig, dass „gestern wiederholen“ schwer zu schlagen ist. Das LSTM ist bei Solar in allen Varianten schlechter als die Baseline.
+- **MAPE:** Bei Solar (Werte nahe 0) und Residuallast (auch negative Werte) ist die MAPE nicht aussagekräftig. Dort wird die WAPE verglichen.
+
+### Beispiele: Was das Modell kann
+
+Jeweils eine 24-h-Prognose (orange) gegen die tatsächlichen SMARD-Werte (blau) für den 30.11.2026, den letzten Tag der Daten. Das ist ein einzelner Beispieltag und kein Durchschnitt.
+
+**Stromverbrauch (`4c_all`):** Der Tagesverlauf wird gut getroffen, mit leichter Unterschätzung am Tag.
+
+![Prognose Stromverbrauch](results/multivariate/multivariate_four_cities_all_predicted_vs_expected.png)
+
+Über das ganze Testset liegen die Vorhersagen eng an der Diagonalen:
+
+![Parity Plot Stromverbrauch](results/multivariate/multivariate_four_cities_all_parity_plot.png)
+
+**Solar (`solar_fam`):** Die Form (Tagesglocke) stimmt, die Spitze wird aber an diesem Tag überschätzt, und nachts gibt es kleine negative Werte.
+
+![Prognose Solar](results/multivariate/multivariate_solar_fam_predicted_vs_expected.png)
+
+**Wind (`wind_4c`):** Der Trend wird nur grob erfasst, der Verlauf über den Tag ist zu glatt.
+
+![Prognose Wind](results/multivariate/multivariate_wind_4c_predicted_vs_expected.png)
+
+**Residuallast (`nw_res_year`):** Der Verlauf passt, das Niveau wird an diesem Tag deutlich unterschätzt.
+
+![Prognose Residuallast](results/multivariate/multivariate_no_weather_residual_year_predicted_vs_expected.png)
+
+### Weitere Auswertung
+- [lstm_forecasting.ipynb](lstm_forecasting.ipynb): Training und Auswertung aller Varianten
+- [lstm_rerun.ipynb](lstm_rerun.ipynb): Rerun einiger Ergebniserzeugungen, um sich Ergebnisse näher anzuschauen und Plots zu verbessern
+- [results-analysis.ipynb](results-analysis.ipynb): Plots zu Epochen, loss, val_loss, Laufzeit, MAE, RMSE, WAPE und MAPE
+- [results/lstm_fit_summary.md](results/lstm_fit_summary.md): Zusammenfassung aller 64 Trainingsläufe (Early Stopping, Laufzeit)
+- [results/lstm_results_summary.md](results/lstm_results_summary.md): Testmetriken aller Modelle im Vergleich zur Baseline
 
 ## Datenquellen & Lizenzen
 
@@ -44,7 +94,11 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
 - Automatisierung!!!
 - Solar-/Wind-Anteil Ratio weil Eneuerbare weiter ausgebaut wurden
-- Vergleich mit Strombörse
+- Vergleich mit Strombörse: Der Einfluss auf Einkaufskosten wurde nicht berechnet. Dafür wäre der Vergleich mit der Strombörse nötig.
+- E-Commerce/Beratungsaspekte auch einarbeiten
+- Keine Wettervorhersage als Eingabe: Das Wetter geht nur für die vergangenen 168 h ein, nicht für die 24 h der Prognose. Das erklärt vermutlich einen großen Teil der schwachen Solar- und Wind-Ergebnisse. Prognostiziertes Wetter (Open-Meteo bietet auch Vorhersagen) per Encoder-Decoder mitzugeben ist der naheliegendste nächste Schritt.
+- Solar besser modellieren: Der Tagesgang ist sehr regelmäßig, und nachts treten kleine negative Prognosen auf. Möglich wären eine Begrenzung auf ≥ 0, die Prognose relativ zur Sonneneinstrahlung oder ein Vergleich mit einer stärkeren Baseline.
+- Fehler nur über alle 24 h gemittelt: Wie sich der Fehler über den Vorhersagehorizont (Stunde 1 bis 24) verändert, ist noch nicht ausgewertet.
 
 # Literatur
 - https://bookdown.org/gmli64/do_a_data_science_project_in_10_days/what-is-this-book.html
