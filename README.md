@@ -38,6 +38,7 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Parallelisierung?
 - Finetuning?
 - Parity plot für Trainingsdaten
+- Target nur mit holidays, hours, weekday, year, all
 - Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24 h Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
 - Netzlast inkl. Pumpsspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
