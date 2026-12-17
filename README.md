@@ -8,10 +8,10 @@ Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeins
 
 **Was das Projekt nach den Ergebnissen kann:** Ein LSTM bekommt die letzten 168 h (7 Tage) und sagt die nächsten 24 h in einem Schritt voraus. Für den **Stromverbrauch (Netzlast)** schlägt es die naive Day-Ahead-Baseline („gestern wiederholen“) deutlich. Für die **Windeinspeisung** ist das Modell besser als die Baseline, aber noch ungenau. Für die **Solareinspeisung** schlägt das Modell die Baseline **nicht**. Zusätzlich wurde die **Residuallast** (Verbrauch − Solar − Wind) prognostiziert.
 
-1. Univariantes LSTM
-2. Multivariantes LSTM (ohne Wetterdaten)
-3. Multivariantes LSTM (Wetter: nur Frankfurt)
-4. Multivariantes LSTM (Wetter: 4-Städte-Schnitt)
+1. univariates LSTM
+2. multivariates LSTM (ohne Wetterdaten)
+3. multivariates LSTM (Wetter: nur Frankfurt)
+4. multivariates LSTM (Wetter: 4-Städte-Schnitt)
 
 Selling Points des Projekts:
 - reproduzierbare Forecasting-Pipeline mit Quality-Gates gebaut

@@ -9,7 +9,7 @@ Alle 64 `fit()`-Läufe wurden per Early Stopping beendet (max. 50 Epochen, nie e
 
 **Gesamt:** ca. 27,1 h Trainingszeit, Ø 23,9 Epochen (min. 10, max. 48). Bester `val_loss`: 0,0544 (`nw_all`, `4c_all`). Schlechtester: 0,5699 (`univar_res`). Längste Laufzeit: `4c` mit 53,9 min, kürzeste: `univar_res` mit 10,0 min.
 
-## Univariant & Multivariant ohne Wetter
+## univariat & multivariat ohne Wetter
 
 | Run | Epochen | Beste Ep. | loss | val_loss | Laufzeit (min) |
 |---|---|---|---|---|---|
