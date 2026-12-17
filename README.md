@@ -83,6 +83,7 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 
 ## Grenzen, Erweiterungen und nächste Schritte:
+- Hyperparameter-Optimierung (z.B. Bayesian)
 - wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
 - Parallelisierung?
