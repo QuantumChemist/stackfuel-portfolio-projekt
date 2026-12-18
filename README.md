@@ -100,6 +100,7 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Keine Wettervorhersage als Eingabe: Das Wetter geht nur für die vergangenen 168 h ein, nicht für die 24 h der Prognose. Das erklärt vermutlich einen großen Teil der schwachen Solar- und Wind-Ergebnisse. Prognostiziertes Wetter (Open-Meteo bietet auch Vorhersagen) per Encoder-Decoder mitzugeben ist der naheliegendste nächste Schritt.
 - Solar besser modellieren: Der Tagesgang ist sehr regelmäßig, und nachts treten kleine negative Prognosen auf. Möglich wären eine Begrenzung auf ≥ 0, die Prognose relativ zur Sonneneinstrahlung oder ein Vergleich mit einer stärkeren Baseline.
 - Fehler nur über alle 24 h gemittelt: Wie sich der Fehler über den Vorhersagehorizont (Stunde 1 bis 24) verändert, ist noch nicht ausgewertet.
+- Mehr Feature-Engineering: Tag/Nacht, Sommermonate/Wintermonate, Solar-/Wind-Anteil Ratio (weil Erneuerbare ausgebaut in den letzten Jahren)
 
 # Literatur
 - https://bookdown.org/gmli64/do_a_data_science_project_in_10_days/what-is-this-book.html
