@@ -27,9 +27,9 @@ Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`,
 | Zielgröße | Modell | am besten nach | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|---|---|
 | Stromverbrauch (Netzlast) | `4c_all` | `val_loss` + WAPE | 0,054 | 3,5 % | 7,3 % | 1.892 MWh | 3.881 MWh | +51,2 % |
+| Residuallast | `nw_res_year` | `val_loss` + WAPE | 0,315 | 23,8 % | 33,2 % | 6.692 MWh | 9.334 MWh | +28,3 % |
 | Windeinspeisung | `wind_4c_hour` | `val_loss` | 0,347 | 32,4 % | 51,8 % | 5.263 MWh | 8.397 MWh | +37,3 % |
 | Windeinspeisung | `wind_4c` | WAPE | 0,353 | 32,0 % | 51,8 % | 5.182 MWh | 8.397 MWh | +38,3 % |
-| Residuallast | `nw_res_year` | `val_loss` + WAPE | 0,315 | 23,8 % | 33,2 % | 6.692 MWh | 9.334 MWh | +28,3 % |
 | Solareinspeisung | `solar_fam_all` | `val_loss` | 0,103 | 26,1 % | 21,4 % | 2.575 MWh | 2.109 MWh | −22,1 % |
 | Solareinspeisung | `solar_fam` | WAPE | 0,125 | 25,9 % | 21,4 % | 2.556 MWh | 2.109 MWh | −21,2 % |
 
