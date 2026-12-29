@@ -47,7 +47,7 @@ Bei der Netzlast liegen `4c_all` und `nw_all` beim `val_loss` gleichauf (0,0544)
 
 ### Beispiele: Was das Modell kann
 
-Jeweils eine 24-h-Prognose (orange) gegen die tatsächlichen SMARD-Werte (blau) für den 30.11.2026, den letzten Tag der Daten. Das ist ein einzelner Beispieltag und kein Durchschnitt.
+Jeweils eine 24-h-Prognose (orange) gegen die tatsächlichen SMARD-Werte (blau) für den 30.11.2026, den letzten Tag der Daten. Das ist ein einzelner Beispieltag und kein Durchschnitt. Hinweis: Die Uhrzeiten an der x-Achse der Plots sind versehentlich noch in UTC.
 
 **Stromverbrauch (`4c_all`):** Der Tagesverlauf wird gut getroffen, mit leichter Unterschätzung am Tag.
 
