@@ -22,9 +22,9 @@ Die Selling Points des Vorgehens und der Architektur dieses Repos sind eine repr
 
 Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt. Die Metriken sind über alle stündlich verschobenen 24-h-Fenster des Testsets gemittelt, nicht nur über Prognosen zu einer festen Day-Ahead-Uhrzeit.
 
-Ausgewählt wird pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist, die bei der Auswahl keine Rolle gespielt haben.
+Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist, die bei der Auswahl keine Rolle gespielt haben. Eine endgültige Modellwahl habe ich noch nicht getroffen, dafür sind die Ergebnisse insgesamt noch nicht gut genug.
 
-| Zielgröße | gewähltes Modell | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+| Zielgröße | Modell | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|---|
 | Stromverbrauch (Netzlast) | `4c_all` | 0,0544 | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
 | Windeinspeisung | `wind_4c_hour` | 0,3468 | 32,44 % | 51,76 % | 5.263 MWh | 8.397 MWh | +37 % |
