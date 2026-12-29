@@ -24,12 +24,14 @@ Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeature
 
 Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist. Eine endgültige Modellwahl habe ich noch nicht getroffen, dafür sind die Ergebnisse insgesamt noch nicht gut genug.
 
-| Zielgröße | Modell | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
-|---|---|---|---|---|---|---|---|
-| Stromverbrauch (Netzlast) | `4c_all` | 0,0544 | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
-| Windeinspeisung | `wind_4c_hour` | 0,3468 | 32,44 % | 51,76 % | 5.263 MWh | 8.397 MWh | +37 % |
-| Residuallast | `nw_res_year` | 0,3146 | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
-| Solareinspeisung | `solar_fam_all` | 0,1032 | 26,10 % | 21,38 % | 2.575 MWh | 2.109 MWh | −22 % |
+| Zielgröße | Modell | am besten nach | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+|---|---|---|---|---|---|---|---|---|
+| Stromverbrauch (Netzlast) | `4c_all` | `val_loss` + WAPE | 0,054 | 3,5 % | 7,3 % | 1.892 MWh | 3.881 MWh | +51,2 % |
+| Windeinspeisung | `wind_4c_hour` | `val_loss` | 0,347 | 32,4 % | 51,8 % | 5.263 MWh | 8.397 MWh | +37,3 % |
+| Windeinspeisung | `wind_4c` | WAPE | 0,353 | 32,0 % | 51,8 % | 5.182 MWh | 8.397 MWh | +38,3 % |
+| Residuallast | `nw_res_year` | `val_loss` + WAPE | 0,315 | 23,8 % | 33,2 % | 6.692 MWh | 9.334 MWh | +28,3 % |
+| Solareinspeisung | `solar_fam_all` | `val_loss` | 0,103 | 26,1 % | 21,4 % | 2.575 MWh | 2.109 MWh | −22,1 % |
+| Solareinspeisung | `solar_fam` | WAPE | 0,125 | 25,9 % | 21,4 % | 2.556 MWh | 2.109 MWh | −21,2 % |
 
 Der `val_loss` ist der Fehler (MSE) auf den skalierten Validierungsdaten. Er eignet sich nur zum Vergleich von Varianten derselben Zielgröße, nicht zwischen den Zeilen. Für die Baseline gibt es keinen, deshalb läuft der Vergleich mit ihr über WAPE und MAE.
 
