@@ -3,7 +3,7 @@
 
 # StackFuel Portfolio Projekt
 
-Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst. Neuronale Netzwerke habe ich beruflich schon in verschiedenen Arten eingesetzt, und nun wollte ich mehr über die Details im Hintergrund erfahren. So habe ich am Ende aus meinen Ergebnissen gelernt, dass zukünftig bekannte Daten wie Kalendermerkmale oder Wettervorhersagen in die Prognose zum Beispiel via Encoder-Decoder-LSTM-Architektur eingebunden werden können. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und mich dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
+Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst. Neuronale Netzwerke habe ich beruflich schon in verschiedenen Arten eingesetzt, und nun wollte ich mehr über die Details im Hintergrund erfahren. So habe ich am Ende aus meinen Ergebnissen gelernt, dass ich zukünftig bekannte Daten wie Kalendermerkmale oder Wettervorhersagen in die Prognose einbinden sollte, zum Beispiel mit einer Encoder-Decoder-LSTM-Architektur. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und mich dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
 
 Meine ursprüngliche Idee war die Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den Einkauf am Strommarkt zu optimieren. Diese Zeitreihenvorhersage sollte per Multi-Step Forecasting für den deutschen Stromverbrauch und die Solar-/Windeinspeisung umgesetzt werden.
 
@@ -22,19 +22,21 @@ Die Selling Points des Vorgehens und der Architektur dieses Repos sind eine repr
 
 Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt. Die Metriken sind über alle stündlich verschobenen 24-h-Fenster des Testsets gemittelt, nicht nur über Prognosen zu einer festen Day-Ahead-Uhrzeit.
 
-| Zielgröße | bestes Modell | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+Ausgewählt wird pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist, die bei der Auswahl keine Rolle gespielt haben.
+
+| Zielgröße | gewähltes Modell | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|
 | Stromverbrauch (Netzlast) | `4c_all` | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
-| Windeinspeisung | `wind_4c` | 31,95 % | 51,76 % | 5.182 MWh | 8.397 MWh | +38 % |
+| Windeinspeisung | `wind_4c_hour` | 32,44 % | 51,76 % | 5.263 MWh | 8.397 MWh | +37 % |
 | Residuallast | `nw_res_year` | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
-| Solareinspeisung | `solar_fam` | 25,90 % | 21,38 % | 2.556 MWh | 2.109 MWh | −21 % |
+| Solareinspeisung | `solar_fam_all` | 26,10 % | 21,38 % | 2.575 MWh | 2.109 MWh | −22 % |
 
-Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE ist die relative Verbesserung des MAE gegenüber der Baseline, ein Wert über 0 ist also besser. Solar und Wind gibt es nur in Varianten mit Wetterdaten (und univariat).
+Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year`/`hour` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE ist die relative Verbesserung des MAE gegenüber der Baseline, ein Wert über 0 ist also besser. Solar und Wind gibt es nur in Varianten mit Wetterdaten (und univariat).
 
-"Bestes Modell" bezieht sich auf den niedrigsten WAPE im Testset. Eine Auswahl nach `val_loss` würde bei Wind (`wind_4c_hour`, WAPE 32,44 %) und Solar (`solar_fam_all`, WAPE 26,10 %) andere Varianten wählen, mit fast gleichen Ergebnissen.
+Bei der Netzlast liegen `4c_all` und `nw_all` beim `val_loss` gleichauf (0,0544). Gezeigt wird `4c_all`; `nw_all` kommt ohne Wetterdaten aus und ist mit WAPE 3,61 % fast genauso gut.
 
 **Was auffällt**
-- **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter `nw`: WAPE 5,65 %, mit allen Zusatzfeatures `nw_all`: 3,61 %). Mit allen Zusatzfeatures bringt das Wetter kaum noch etwas (`nw_all` 3,61 %, `fam_all` 3,58 %, `4c_all` 3,53 %). Ohne Zusatzfeatures hilft der 4-Städte-Schnitt (`4c` 4,39 % statt `nw` 5,65 %), Frankfurt allein dagegen nicht (`fam` 6,56 %).
+- **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter sinkt der `val_loss` von 0,160 bei `nw` auf 0,054 bei `nw_all`). Mit allen Zusatzfeatures bringt das Wetter kaum noch etwas (`nw_all` 0,054, `fam_all` 0,057, `4c_all` 0,054). Ohne Zusatzfeatures hilft der 4-Städte-Schnitt (`4c` 0,093 statt `nw` 0,160), Frankfurt allein dagegen nicht (`fam` 0,218).
 - **Wind:** Alle Wind-Modelle sind etwa 35–38 % besser als die Baseline. Der Fehler bleibt mit WAPE von rund 32 % aber hoch.
 - **Solar:** Der Tagesgang ist so regelmäßig, dass „gestern wiederholen“ schwer zu schlagen ist. Das LSTM ist bei Solar in allen Varianten schlechter als die Baseline.
 - **MAPE:** Bei Solar (Werte nahe 0) und Residuallast (auch negative Werte) ist die MAPE nicht aussagekräftig. Dort wird die WAPE verglichen.
@@ -51,13 +53,13 @@ Jeweils eine 24-h-Prognose (orange) gegen die tatsächlichen SMARD-Werte (blau) 
 
 ![Parity Plot Stromverbrauch](results/multivariate/multivariate_four_cities_all_parity_plot.png)
 
-**Solar (`solar_fam`):** Die Form (Tagesglocke) stimmt, die Spitze wird aber an diesem Tag überschätzt, und nachts gibt es kleine negative Werte.
+**Solar (`solar_fam_all`):** Die Tagesglocke und die Spitze werden an diesem Tag gut getroffen. Nachts sagt das Modell aber eine kleine Einspeisung voraus, obwohl es keine gibt.
 
-![Prognose Solar](results/multivariate/multivariate_solar_fam_predicted_vs_expected.png)
+![Prognose Solar](results/multivariate/multivariate_solar_fam_all_predicted_vs_expected.png)
 
-**Wind (`wind_4c`):** Der Trend wird nur grob erfasst, der Verlauf über den Tag ist zu glatt.
+**Wind (`wind_4c_hour`):** Das Tal in der ersten Tageshälfte und der Anstieg am Nachmittag werden erkannt, aber deutlich gedämpft.
 
-![Prognose Wind](results/multivariate/multivariate_wind_4c_predicted_vs_expected.png)
+![Prognose Wind](results/multivariate/multivariate_wind_4c_hour_predicted_vs_expected.png)
 
 **Residuallast (`nw_res_year`):** Der Verlauf passt, das Niveau wird an diesem Tag deutlich unterschätzt.
 
