@@ -24,7 +24,7 @@ Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeature
 
 Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist. Eine endgültige Modellwahl habe ich noch nicht getroffen, dafür sind die Ergebnisse insgesamt noch nicht gut genug.
 
-| Zielgröße | Modell | am besten nach | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+| Zielgröße | Modell | niedrigste Metrik | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|---|---|
 | Stromverbrauch (Netzlast) | `4c_all` | `val_loss` + WAPE | 0,054 | 3,5 % | 7,3 % | 1.892 MWh | 3.881 MWh | +51,2 % |
 | Residuallast | `nw_res_year` | `val_loss` + WAPE | 0,315 | 23,8 % | 33,2 % | 6.692 MWh | 9.334 MWh | +28,3 % |
