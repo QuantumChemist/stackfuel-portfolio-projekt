@@ -39,6 +39,8 @@ Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main,
 
 Bei der Netzlast liegen `4c_all` und `nw_all` beim `val_loss` gleichauf (0,0544). Gezeigt wird `4c_all`; `nw_all` kommt ohne Wetterdaten aus und ist mit WAPE 3,61 % fast genauso gut.
 
+Gegenüber dem Abschlussvortrag habe ich die Ergebnisdarstellung noch erweitert: Die Tabelle zeigt jetzt neben den Test-WAPE-Siegern auch die Varianten mit dem niedrigsten val_loss.
+
 **Was auffällt**
 - **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter sinkt der `val_loss` von 0,160 bei `nw` auf 0,054 bei `nw_all`). Mit allen Zusatzfeatures bringt das Wetter kaum noch etwas (`nw_all` 0,054, `fam_all` 0,057, `4c_all` 0,054). Ohne Zusatzfeatures hilft der 4-Städte-Schnitt (`4c` 0,093 statt `nw` 0,160), Frankfurt allein dagegen nicht (`fam` 0,218).
 - **Wind:** Alle Wind-Modelle sind etwa 35–38 % besser als die Baseline. Der Fehler bleibt mit WAPE von rund 32 % aber hoch.
