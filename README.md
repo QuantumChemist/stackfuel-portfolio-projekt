@@ -3,7 +3,7 @@
 
 # StackFuel Portfolio Projekt
 
-Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst. Neuronale Netzwerke habe ich beruflich schon in verschiedenen Arten eingesetzt, und nun wollte ich mehr über die Details im Hintergrund erfahren. So habe ich am Ende aus meinen Ergebnissen gelernt, dass ich noch eine Encoder-Decoder-LSTM-Architektur brauche, um zukünftige Daten in die Vorhersage einzubinden. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und mich dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
+Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst. Neuronale Netzwerke habe ich beruflich schon in verschiedenen Arten eingesetzt, und nun wollte ich mehr über die Details im Hintergrund erfahren. So habe ich am Ende aus meinen Ergebnissen gelernt, dass zukünftig bekannte Daten wie Kalendermerkmale oder Wettervorhersagen in die Prognose zum Beispiel via Encoder-Decoder-LSTM-Architektur eingebunden werden können. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und mich dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
 
 Meine ursprüngliche Idee war die Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den Einkauf am Strommarkt zu optimieren. Diese Zeitreihenvorhersage sollte per Multi-Step Forecasting für den deutschen Stromverbrauch und die Solar-/Windeinspeisung umgesetzt werden.
 
@@ -13,14 +13,14 @@ Dazu wurden die folgenden Experimente in verschiedenen Variationen umgesetzt und
 3. multivariates LSTM (Wetter: nur Frankfurt)
 4. multivariates LSTM (Wetter: 4-Städte-Schnitt)
 
-Die Selling Points des Vorgehens und Architektur des Projekts/Repos ist eine reproduzierbare Forecasting-Pipeline mit Quality-Gates, Fehlerrisikominimierung durch Unit Tests/CI und End-to-end Ansatz von Daten bis Modell-Evaluation.
+Die Selling Points des Vorgehens und der Architektur dieses Repos sind eine reproduzierbare Forecasting-Pipeline mit Quality-Gates, Fehlerrisikominimierung durch Unit Tests/CI und ein End-to-End-Ansatz von den Daten bis zur Modell-Evaluation. Das Modell besteht aus zwei LSTM-Schichten mit je 100 Units und einer Dense-Ausgabeschicht für 24 Werte (Optimizer Adam, Loss MSE, Early Stopping auf `val_loss`). Der Scaler wird nur auf den Trainingsdaten angepasst.
 
 **Was das Projekt nach Ende des Portfolio-Projekts kann:** Ein LSTM bekommt die letzten 168 h (7 Tage) und sagt die nächsten 24 h in einem Schritt voraus. Für den **Stromverbrauch (Netzlast)** schlägt es die naive Day-Ahead-Baseline („gestern wiederholen“) deutlich. Für die **Windeinspeisung** ist das Modell besser als die Baseline, aber noch ungenau. Für die **Solareinspeisung** schlägt das Modell die Baseline **nicht**. Zusätzlich wurde die **Residuallast** ( = Verbrauch − Solar − Wind) prognostiziert.
 
 
 ## Ergebnisse
 
-Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt.
+Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt. Die Metriken sind über alle stündlich verschobenen 24-h-Fenster des Testsets gemittelt, nicht nur über Prognosen zu einer festen Day-Ahead-Uhrzeit.
 
 | Zielgröße | bestes Modell | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|
@@ -29,10 +29,12 @@ Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeature
 | Residuallast | `nw_res_year` | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
 | Solareinspeisung | `solar_fam` | 25,90 % | 21,38 % | 2.556 MWh | 2.109 MWh | −21 % |
 
-Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE > 0 bedeutet besser als die Baseline.
+Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE ist die relative Verbesserung des MAE gegenüber der Baseline, ein Wert über 0 ist also besser. Solar und Wind gibt es nur in Varianten mit Wetterdaten (und univariat).
+
+"Bestes Modell" bezieht sich auf den niedrigsten WAPE im Testset. Eine Auswahl nach `val_loss` würde bei Wind (`wind_4c_hour`, WAPE 32,44 %) und Solar (`solar_fam_all`, WAPE 26,10 %) andere Varianten wählen, mit fast gleichen Ergebnissen.
 
 **Was auffällt**
-- **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter `nw`: WAPE 5,65 %, mit allen Zusatzfeatures `nw_all`: 3,61 %). Das Wetter bringt zusätzlich kaum etwas (`nw_all` 3,61 %, `fam_all` 3,58 %, `4c_all` 3,53 %).
+- **Last:** Alle multivariaten Modelle schlagen die Baseline. Den größten Gewinn bringen die Zeit-/Kalendermerkmale (ohne Wetter `nw`: WAPE 5,65 %, mit allen Zusatzfeatures `nw_all`: 3,61 %). Mit allen Zusatzfeatures bringt das Wetter kaum noch etwas (`nw_all` 3,61 %, `fam_all` 3,58 %, `4c_all` 3,53 %). Ohne Zusatzfeatures hilft der 4-Städte-Schnitt (`4c` 4,39 % statt `nw` 5,65 %), Frankfurt allein dagegen nicht (`fam` 6,56 %).
 - **Wind:** Alle Wind-Modelle sind etwa 35–38 % besser als die Baseline. Der Fehler bleibt mit WAPE von rund 32 % aber hoch.
 - **Solar:** Der Tagesgang ist so regelmäßig, dass „gestern wiederholen“ schwer zu schlagen ist. Das LSTM ist bei Solar in allen Varianten schlechter als die Baseline.
 - **MAPE:** Bei Solar (Werte nahe 0) und Residuallast (auch negative Werte) ist die MAPE nicht aussagekräftig. Dort wird die WAPE verglichen.
@@ -74,32 +76,31 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 
 * **Stromverbrauchsdaten (Netzlast):**
   Quelle: [Bundesnetzagentur | SMARD.de](https://smard.de)
-  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
-  *Hinweis: Die Rohdaten wurden zeitlich bereinigt (Zeitumstellungen geglättet) und mit meteorologischen Daten verknüpft.*
+  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+  *Hinweis: Die Zeitstempel wurden in UTC vereinheitlicht (wegen der Zeitumstellungen) und mit meteorologischen Daten verknüpft.*
 
-* **Historische Wetterdaten & Wetterprognosen:**
+* **Historische Wetterdaten:**
   Quelle: [Open-Meteo.com](https://open-meteo.com)
-  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
+  Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 
 
 ## Notizen zu Grenzen, Erweiterungen und nächste Schritte:
 - Hyperparameter-Optimierung (z.B. Bayesian)
 - wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
-- Parallelisierung 6 Finetuning
+- Parallelisierung & Finetuning
 - Parity plot für Trainingsdaten
 - Target nur mit holidays, hours, weekday, year, all
-- Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24 h Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
-- Netzlast inkl. Pumpsspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
+- Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24-h-Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
+- Netzlast inkl. Pumpspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
 - Automatisierung!!!
-- Solar-/Wind-Anteil Ratio Feature Engineering weil Erneuerbare in den letzten Jahren weiter ausgebaut wurden
 - Vergleich mit Strombörse: Der Einfluss auf Einkaufskosten wurde nicht berechnet. Dafür wäre der Vergleich mit der Strombörse nötig.
 - E-Commerce/Beratungsaspekte auch einarbeiten
 - Keine Wettervorhersage als Eingabe: Das Wetter geht nur für die vergangenen 168 h ein, nicht für die 24 h der Prognose. Das erklärt vermutlich einen großen Teil der schwachen Solar- und Wind-Ergebnisse. Prognostiziertes Wetter (Open-Meteo bietet auch Vorhersagen) per Encoder-Decoder mitzugeben ist der naheliegendste nächste Schritt.
 - Solar besser modellieren: Der Tagesgang ist sehr regelmäßig, und nachts treten kleine negative Prognosen auf. Möglich wären eine Begrenzung auf ≥ 0, die Prognose relativ zur Sonneneinstrahlung oder ein Vergleich mit einer stärkeren Baseline.
 - Fehler nur über alle 24 h gemittelt: Wie sich der Fehler über den Vorhersagehorizont (Stunde 1 bis 24) verändert, ist noch nicht ausgewertet.
-- Mehr Feature-Engineering: Tag/Nacht, Sommermonate/Wintermonate, Solar-/Wind-Anteil Ratio (weil Erneuerbare ausgebaut in den letzten Jahren)
+- Mehr Feature-Engineering: Tag/Nacht, Sommer-/Wintermonate, Solar-/Wind-Anteil (weil die Erneuerbaren in den letzten Jahren ausgebaut wurden)
 
 # Literatur
 - https://bookdown.org/gmli64/do_a_data_science_project_in_10_days/what-is-this-book.html
