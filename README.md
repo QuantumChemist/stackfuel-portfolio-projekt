@@ -24,12 +24,14 @@ Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeature
 
 Ausgewählt wird pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist, die bei der Auswahl keine Rolle gespielt haben.
 
-| Zielgröße | gewähltes Modell | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
-|---|---|---|---|---|---|---|
-| Stromverbrauch (Netzlast) | `4c_all` | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
-| Windeinspeisung | `wind_4c_hour` | 32,44 % | 51,76 % | 5.263 MWh | 8.397 MWh | +37 % |
-| Residuallast | `nw_res_year` | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
-| Solareinspeisung | `solar_fam_all` | 26,10 % | 21,38 % | 2.575 MWh | 2.109 MWh | −22 % |
+| Zielgröße | gewähltes Modell | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
+|---|---|---|---|---|---|---|---|
+| Stromverbrauch (Netzlast) | `4c_all` | 0,0544 | 3,53 % | 7,25 % | 1.892 MWh | 3.881 MWh | +51 % |
+| Windeinspeisung | `wind_4c_hour` | 0,3468 | 32,44 % | 51,76 % | 5.263 MWh | 8.397 MWh | +37 % |
+| Residuallast | `nw_res_year` | 0,3146 | 23,80 % | 33,19 % | 6.692 MWh | 9.334 MWh | +28 % |
+| Solareinspeisung | `solar_fam_all` | 0,1032 | 26,10 % | 21,38 % | 2.575 MWh | 2.109 MWh | −22 % |
+
+Der `val_loss` ist der Fehler (MSE) auf den skalierten Validierungsdaten. Er eignet sich nur zum Vergleich von Varianten derselben Zielgröße, nicht zwischen den Zeilen. Für die Baseline gibt es keinen, deshalb läuft der Vergleich mit ihr über WAPE und MAE.
 
 Kürzel: `4c` = 4-Städte-Wetter, `nw` = kein Wetter, `fam` = Frankfurt am Main, `res` = Residuallast; `all`/`year`/`hour` = Zusatzfeatures (Kalender- und Zeitmerkmale). Δ MAE ist die relative Verbesserung des MAE gegenüber der Baseline, ein Wert über 0 ist also besser. Solar und Wind gibt es nur in Varianten mit Wetterdaten (und univariat).
 
