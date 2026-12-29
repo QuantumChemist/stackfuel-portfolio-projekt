@@ -90,13 +90,12 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
 - Hyperparameter-Optimierung (z.B. Bayesian)
 - wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
-- Parallelisierung & Finetuning
+- Parallelisierung, Automatisierung & Finetuning
 - Parity plot für Trainingsdaten
 - Target nur mit holidays, hours, weekday, year, all
 - Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24-h-Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
 - Netzlast inkl. Pumpspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
-- Automatisierung!!!
 - Vergleich mit Strombörse: Der Einfluss auf Einkaufskosten wurde nicht berechnet. Dafür wäre der Vergleich mit der Strombörse nötig.
 - E-Commerce/Beratungsaspekte auch einarbeiten
 - Keine Wettervorhersage als Eingabe: Das Wetter geht nur für die vergangenen 168 h ein, nicht für die 24 h der Prognose. Das erklärt vermutlich einen großen Teil der schwachen Solar- und Wind-Ergebnisse. Prognostiziertes Wetter (Open-Meteo bietet auch Vorhersagen) per Encoder-Decoder mitzugeben ist der naheliegendste nächste Schritt.
