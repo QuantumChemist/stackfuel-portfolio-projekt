@@ -3,9 +3,9 @@
 
 # StackFuel Portfolio Projekt
 
-Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst, da ich bisher verschiedene Arten von neuronalen Netzwerken im beruflichen Kontext wie eine Blackbox verwendet habe und nun mehr über die Details im Hintergrund erfahren wollte. So habe ich etwa am Ende aus meinen Ergebnissen gelernt, dass ich noch eine Encoder-Decoder LSTM-Layer hinzufügen muss, um zukünftige Daten in die Vorhersage einzubinden. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
+Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst. Neuronale Netzwerke habe ich beruflich schon in verschiedenen Arten eingesetzt, und nun wollte ich mehr über die Details im Hintergrund erfahren. So habe ich am Ende aus meinen Ergebnissen gelernt, dass ich noch eine Encoder-Decoder-LSTM-Architektur brauche, um zukünftige Daten in die Vorhersage einzubinden. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und mich dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre also ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
 
-Meine ursprüngliche Idee war die Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den EInkauf am Strommarkt zu optimieren. Diese Zeitreihenvorhersage sollte per Multi-Step Forecasting für den deutschen Stromverbrauch und die Solar-/Windeinspeisung umgesetzt werden.
+Meine ursprüngliche Idee war die Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den Einkauf am Strommarkt zu optimieren. Diese Zeitreihenvorhersage sollte per Multi-Step Forecasting für den deutschen Stromverbrauch und die Solar-/Windeinspeisung umgesetzt werden.
 
 Dazu wurden die folgenden Experimente in verschiedenen Variationen umgesetzt und 64 Modelle generiert:
 1. univariates LSTM
@@ -82,19 +82,18 @@ Dieses Projekt nutzt öffentlich zugängliche Datenquellen zur Modellierung und 
   Lizenz: [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org)
 
 
-## Grenzen, Erweiterungen und nächste Schritte:
+## Notizen zu Grenzen, Erweiterungen und nächste Schritte:
 - Hyperparameter-Optimierung (z.B. Bayesian)
 - wie wirkt sich die private Stromerzeugung und direkter Verbrauch (ohne Einspeisung ins Stromnetz) aus?
 - meteo Daten weiter verwenden oder DWD nutzen?
-- Parallelisierung?
-- Finetuning?
+- Parallelisierung 6 Finetuning
 - Parity plot für Trainingsdaten
 - Target nur mit holidays, hours, weekday, year, all
 - Kalendermerkmale (z.B. is_holiday) gehen nur für die vergangenen 168 h ein, nicht für den 24 h Vorhersagezeitraum >>> z.B. per Encoder-Decoder als zusätzliche Eingabe mitgeben
 - Netzlast inkl. Pumpsspeicher für noch komplexere Fragestellungen (je nach Kundengruppe)
 - eine detaillierte Analyse mit PACF (Partial Auto Correlation Function) plot wie hier https://medium.com/data-science-collective/future-forecasting-of-time-series-using-lstm-a-quick-guide-for-business-leaders-370661c574c9
 - Automatisierung!!!
-- Solar-/Wind-Anteil Ratio weil Eneuerbare weiter ausgebaut wurden
+- Solar-/Wind-Anteil Ratio Feature Engineering weil Erneuerbare in den letzten Jahren weiter ausgebaut wurden
 - Vergleich mit Strombörse: Der Einfluss auf Einkaufskosten wurde nicht berechnet. Dafür wäre der Vergleich mit der Strombörse nötig.
 - E-Commerce/Beratungsaspekte auch einarbeiten
 - Keine Wettervorhersage als Eingabe: Das Wetter geht nur für die vergangenen 168 h ein, nicht für die 24 h der Prognose. Das erklärt vermutlich einen großen Teil der schwachen Solar- und Wind-Ergebnisse. Prognostiziertes Wetter (Open-Meteo bietet auch Vorhersagen) per Encoder-Decoder mitzugeben ist der naheliegendste nächste Schritt.
