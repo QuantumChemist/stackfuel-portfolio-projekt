@@ -3,20 +3,20 @@
 
 # StackFuel Portfolio Projekt
 
-Idee: Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den EInkauf am Strommarkt zu optimieren.
-Multi-Step Forecasting für den deutschen Stromverbruach und die Solar-/Windeinspeisung
+Ich habe mich in meinem [StackFuel Portfolio Projekt](https://verify.stackfuel.com/I81xJAqLSWk2zbJX) mit dem Thema LSTMs (Long Short-Term Memory) befasst, da ich bisher verschiedene Arten von neuronalen Netzwerken im beruflichen Kontext wie eine Blackbox verwendet habe und nun mehr über die Details im Hintergrund erfahren wollte. So habe ich etwa am Ende aus meinen Ergebnissen gelernt, dass ich noch eine Encoder-Decoder LSTM-Layer hinzufügen muss, um zukünftige Daten in die Vorhersage einzubinden. In einem echten Business Case hätte ich allerdings erst mit einer simplen Regression angefangen und dann mit Modellen wie Random Forest vorangearbeitet, bis ein zufriedenstellendes Modell gefunden wurde. Für so einen realen Business Case wäre ein komplexes Modell wie LSTMs eventuell nicht notwendig gewesen.
 
-**Was das Projekt nach den Ergebnissen kann:** Ein LSTM bekommt die letzten 168 h (7 Tage) und sagt die nächsten 24 h in einem Schritt voraus. Für den **Stromverbrauch (Netzlast)** schlägt es die naive Day-Ahead-Baseline („gestern wiederholen“) deutlich. Für die **Windeinspeisung** ist das Modell besser als die Baseline, aber noch ungenau. Für die **Solareinspeisung** schlägt das Modell die Baseline **nicht**. Zusätzlich wurde die **Residuallast** (Verbrauch − Solar − Wind) prognostiziert.
+Meine ursprüngliche Idee war die Vorhersage des stündlichen Stromverbrauchs für die nächsten 24 h (Day-Ahead-Forecasting), um Netzschwankungen auszugleichen und den EInkauf am Strommarkt zu optimieren. Diese Zeitreihenvorhersage sollte per Multi-Step Forecasting für den deutschen Stromverbrauch und die Solar-/Windeinspeisung umgesetzt werden.
 
+Dazu wurden die folgenden Experimente in verschiedenen Variationen umgesetzt und 64 Modelle generiert:
 1. univariates LSTM
 2. multivariates LSTM (ohne Wetterdaten)
 3. multivariates LSTM (Wetter: nur Frankfurt)
 4. multivariates LSTM (Wetter: 4-Städte-Schnitt)
 
-Selling Points des Projekts:
-- reproduzierbare Forecasting-Pipeline mit Quality-Gates gebaut
-- Fehlerrisiko durch Tests/CI reduziert
-- End-to-end von Daten bis Modell-Evaluation
+Die Selling Points des Vorgehens und Architektur des Projekts/Repos ist eine reproduzierbare Forecasting-Pipeline mit Quality-Gates, Fehlerrisikominimierung durch Unit Tests/CI und End-to-end Ansatz von Daten bis Modell-Evaluation.
+
+**Was das Projekt nach Ende des Portfolio-Projekts kann:** Ein LSTM bekommt die letzten 168 h (7 Tage) und sagt die nächsten 24 h in einem Schritt voraus. Für den **Stromverbrauch (Netzlast)** schlägt es die naive Day-Ahead-Baseline („gestern wiederholen“) deutlich. Für die **Windeinspeisung** ist das Modell besser als die Baseline, aber noch ungenau. Für die **Solareinspeisung** schlägt das Modell die Baseline **nicht**. Zusätzlich wurde die **Residuallast** ( = Verbrauch − Solar − Wind) prognostiziert.
+
 
 ## Ergebnisse
 
