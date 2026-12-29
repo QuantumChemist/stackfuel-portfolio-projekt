@@ -22,7 +22,7 @@ Die Selling Points des Vorgehens und der Architektur dieses Repos sind eine repr
 
 Trainiert wurden 64 LSTM-Varianten (Zielgröße × Wetterquelle × Zusatzfeatures). Getestet wird auf dem zeitlich letzten Teil der Daten (chronologischer 60/20/20-Split ohne Shuffle). Als Vergleich dient die naive Baseline, die die letzten 24 h wiederholt. Die Metriken sind über alle stündlich verschobenen 24-h-Fenster des Testsets gemittelt, nicht nur über Prognosen zu einer festen Day-Ahead-Uhrzeit.
 
-Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist, die bei der Auswahl keine Rolle gespielt haben. Eine endgültige Modellwahl habe ich noch nicht getroffen, dafür sind die Ergebnisse insgesamt noch nicht gut genug.
+Als Vergleich steht pro Zielgröße die Variante mit dem niedrigsten `val_loss`, also anhand der Validierungsdaten. Die Werte in der Tabelle zeigen dann, wie gut diese Variante auf den Testdaten ist. Eine endgültige Modellwahl habe ich noch nicht getroffen, dafür sind die Ergebnisse insgesamt noch nicht gut genug.
 
 | Zielgröße | Modell | val_loss | WAPE Modell | WAPE naiv | MAE Modell | MAE naiv | Δ MAE |
 |---|---|---|---|---|---|---|---|
